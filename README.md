@@ -19,3 +19,13 @@ GitHub Actions is the only scheduled writer. Legacy scraper scripts and optional
 ## Local checks
 
 Run npm ci, npm test and npm run build, then npm run dev.
+
+## Optional authorized bulk import
+
+For an export you have permission to use, configure GitHub Actions secrets TESLA_FEED_URL (HTTPS) and optionally TESLA_FEED_TOKEN (Bearer). Use a trusted endpoint with no redirects. These are server-side settings only. This is the app's format, not a claimed Tesla endpoint. A provider must supply or adapt its data to this contract.
+
+    {"stations":[{"observedAt":"2026-12-12T21:00:00Z","detail":{"locationSlug":"example","name":"Example","timeZone":"America/Chicago","effectivePricebooks":[]}}]}
+
+Use actual Tesla charger details, including the original observation time and complete effectivePricebooks (see test/tesla-fixture.json). Each slug must be unique and match the catalog. The example has no usable rates. Only stations in both the export and catalog are processed. Invalid or expired records are skipped. When configured the export replaces individual price requests. A failed download never triggers a second collection path. Run Daily price scraper manually after configuring it and check /api/status.
+
+Both price routes share a 60-second cache per running server instance, including negative results. Each instance keeps up to 5,000 stations. Source age is checked again on each request. Neon remains shared across instances.

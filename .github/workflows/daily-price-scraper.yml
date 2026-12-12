@@ -22,3 +22,5 @@ jobs:
       - run: npm run scrape
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TESLA_FEED_URL: ${{ secrets.TESLA_FEED_URL }}
+          TESLA_FEED_TOKEN: ${{ secrets.TESLA_FEED_TOKEN }}

@@ -214,10 +214,10 @@ test('drainEmptyStationsWithAggregators fills ChargeAlong matches and skips fres
  }finally{globalThis.fetch=original;}
 });
 
-test('workflow exposes full_sweep dispatch input',()=>{
+test('daily workflow provides one scheduled refresh and a manual trigger',()=>{
  const yml=readFileSync(new URL('../.github/workflows/daily-price-scraper.yml',import.meta.url),'utf8');
- assert.match(yml,/full_sweep:/);
- assert.match(yml,/SCRAPER_FULL_SWEEP/);
+ assert.match(yml,/workflow_dispatch:/);
+ assert.equal(yml.match(/cron:/g).length,1);
  assert.match(yml,/timeout-minutes:/);
 });
 
@@ -248,11 +248,9 @@ test('full sweep Bright Data path targets stations lacking Tesla live TOU',()=>{
  assert.doesNotMatch(scraper,/if\(!row\)return prioritySet\.has/);
 });
 
-test('workflow wires Bright Data chunk inputs for full_sweep',()=>{
+test('scheduled refresh uses only the official collector without paid or approximate fallbacks',()=>{
  const yml=readFileSync(new URL('../.github/workflows/daily-price-scraper.yml',import.meta.url),'utf8');
- assert.match(yml,/brightdata_max/);
- assert.match(yml,/brightdata_empties_only/);
- assert.match(yml,/SCRAPER_BRIGHTDATA_MAX/);
- assert.match(yml,/SCRAPER_BRIGHTDATA_EMPTIES_ONLY/);
- assert.match(yml,/refresh_all_tesla/);
+ assert.match(yml,/npm run scrape/);
+ assert.doesNotMatch(yml,/BRIGHTDATA|AFDC/);
+ assert.match(yml,/cancel-in-progress: false/);
 });

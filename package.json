@@ -13,7 +13,7 @@
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
     "migrate": "node scripts/migrate.mjs",
-    "scrape": "npm --prefix scraper start"
+    "scrape": "node scripts/refresh.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2"

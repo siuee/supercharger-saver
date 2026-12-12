@@ -13,3 +13,10 @@ export function compareEarliest(a,b){
  if(a.p.currency!==b.p.currency)return a.p.currency.localeCompare(b.p.currency);
  return Math.floor(a.e.start.getTime()/60000)-Math.floor(b.e.start.getTime()/60000)||a.e.low-b.e.low||a.d-b.d;
 }
+
+export function teslaMapUrl(id){
+ const url=new URL('https://www.tesla.com/findus');
+ url.searchParams.set('location',id);
+ url.searchParams.set('functionType','supercharger');
+ return url.href;
+}

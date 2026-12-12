@@ -43,3 +43,9 @@ test('access refusal stops the batch and preserves existing rows',async()=>{
  assert.equal(result.pending,1);
  assert.match(result.error,/403/);
 });
+
+test('Find Us opens the selected Supercharger without visitor coordinates',async()=>{
+ const {teslaMapUrl}=await import('../public/logic.js');
+ assert.equal(teslaMapUrl('southlaketxsupercharger'),'https://www.tesla.com/findus?location=southlaketxsupercharger&functionType=supercharger');
+ assert.equal(new URL(teslaMapUrl('45386')).searchParams.get('location'),'45386');
+});

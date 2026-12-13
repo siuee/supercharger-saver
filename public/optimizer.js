@@ -64,7 +64,7 @@ export function plan(data, rows, opt, departure) {
     : (a, b) => a.unknown - b.unknown || a.cost - b.cost || a.time - b.time;
   // Keep several distinct charge levels at each stop to bound long-trip work.
   const keep = (list, label) => {
-    const bucket = Math.round((label.energy / cap) * 10);
+    const bucket = Math.round((label.energy / cap) * 20);
     const index = list.findIndex((x) => x.bucket === bucket);
     if (index >= 0 && compare(list[index], label) <= 0) return;
     label.bucket = bucket;
@@ -86,8 +86,15 @@ export function plan(data, rows, opt, departure) {
         const detour = s.off + next.off,
           need = (delta + detour) * consumption;
         const duration = next.minutes - s.minutes + detour * 1.5;
-        const minimum = Math.max(state.energy, need + buffer);
-        const levels = i === 0 ? [state.energy] : [minimum, cap * 0.65, max];
+        const minAdded =
+          i && !opt.pins.includes(s.key)
+            ? (cap * (opt.minCharge || 0)) / 100
+            : 0;
+        const minimum = Math.max(state.energy + minAdded, need + buffer);
+        const levels =
+          i === 0
+            ? [state.energy]
+            : [minimum, state.energy + cap * 0.1, cap * 0.65, max];
         for (const level of levels) {
           if (level + 1e-8 < minimum || (i && level > max + 1e-8)) continue;
           const add = level - state.energy;

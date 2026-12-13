@@ -35,7 +35,7 @@ export default async function trip(req, res) {
         "https://routing.openstreetmap.de/routed-car") +
       "/route/v1/driving/" +
       points.join(";") +
-      "?steps=true&overview=false&geometries=geojson";
+      "?steps=true&overview=false&geometries=geojson&annotations=duration,distance";
     const response = await fetch(url, {
       headers: {
         "User-Agent":

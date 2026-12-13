@@ -36,10 +36,9 @@ button,input,select{min-height:44px;font-size:16px}
 #filters button{background:#08644f;color:white}#filters a{justify-content:center}
 #results{scroll-margin:12px}
 @media(max-width:600px){#country{grid-column:1/-1}}
-</style></head><body><main>
-<header><a href="/">← Nearby search</a><b>Supercharger Saver</b></header>
+</style><link rel="stylesheet" href="/navigation.css"><script type="module" src="/directory-cards.js"></script></head><body><header class="site-header"><a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a><nav aria-label="Main"><a href="/">Nearby</a><a href="/world.html" aria-current="page">Worldwide</a><a href="/trip.html">Trip planner</a></nav></header><main>
 <h1>Worldwide Tesla Supercharger prices</h1>
-<a href="/superchargers">Browse countries and cities →</a>
+<div class="link-row"><a href="/">← Nearby search</a><a href="/superchargers">Browse countries and cities →</a></div>
 <div id="summary" role="status">{{summary}}</div>
 <p>Driver rates are shown where available. Older prices are for reference only. Expand a schedule for local times.</p>
 <form id="filters" action="/world.html" method="get">

@@ -14,32 +14,49 @@ export function corridor(legs, rows, width) {
   let km = 0,
     minutes = 0;
   for (const [legIndex, leg] of legs.entries()) {
-    const points = leg.steps.flatMap((step) => step.geometry.coordinates);
     const segments = [];
-    let length = 0;
-    for (const [lng, lat] of points) {
-      const last = line.at(-1);
-      if (last && last[0] === lat && last[1] === lng) continue;
-      if (line.length > 0) {
+    let time = 0,
+      meters = 0,
+      offset = 0;
+    for (const step of leg.steps) {
+      const points = step.geometry.coordinates;
+      const start = segments.length;
+      let length = 0,
+        seconds = 0,
+        distance = 0;
+      for (const [i, [lng, lat]] of points.entries()) {
+        const last = line.at(-1);
+        if (!last || last[0] !== lat || last[1] !== lng) line.push([lat, lng]);
+        if (!i) continue;
+        const [x, y] = points[i - 1];
         const scale = Math.cos((lat * Math.PI) / 180);
-        const dx = (lng - last[1]) * scale,
-          dy = lat - last[0],
+        const dx = (lng - x) * scale,
+          dy = lat - y,
           size = Math.hypot(dx, dy);
-        if (size)
-          segments.push({
-            x: last[1],
-            y: last[0],
-            dx,
-            dy,
-            scale,
-            size,
-            length,
-          });
+        const dt = leg.annotation?.duration?.[offset] || 0;
+        const dm = leg.annotation?.distance?.[offset] || 0;
+        offset++;
+        if (!size) continue;
+        segments.push({ x, y, dx, dy, scale, size, dt, dm });
+        seconds += dt;
+        distance += dm;
         length += size;
       }
-      line.push([lat, lng]);
+      // Include turn penalties in the time budget of the corresponding step.
+      const stepTime = step.duration ?? leg.duration,
+        stepDistance = step.distance ?? leg.distance;
+      for (let i = start; i < segments.length; i++) {
+        const seg = segments[i];
+        seg.time = time;
+        seg.meters = meters;
+        seg.dt = stepTime * (seconds ? seg.dt / seconds : seg.size / length);
+        seg.dm =
+          stepDistance * (distance ? seg.dm / distance : seg.size / length);
+        time += seg.dt;
+        meters += seg.dm;
+      }
     }
-    if (!length) continue;
+    if (!meters || !time) continue;
     const buckets = new Map();
     for (const seg of segments) {
       const a = Math.floor((Math.min(seg.y, seg.y + seg.dy) - 0.33) * 2),
@@ -51,7 +68,8 @@ export function corridor(legs, rows, width) {
     }
     for (const row of rows) {
       let off = Infinity,
-        ratio;
+        ratio,
+        timeRatio;
       for (const s of buckets.get(Math.floor(row.lat * 2)) || []) {
         const x = (row.lng - s.x) * s.scale,
           y = row.lat - s.y;
@@ -63,7 +81,8 @@ export function corridor(legs, rows, width) {
         const d = 111.2 * Math.hypot(x - t * s.dx, y - t * s.dy);
         if (d < off) {
           off = d;
-          ratio = (s.length + t * s.size) / length;
+          ratio = (s.meters + t * s.dm) / meters;
+          timeRatio = (s.time + t * s.dt) / time;
         }
       }
       if (off <= width)
@@ -71,7 +90,7 @@ export function corridor(legs, rows, width) {
           id: row.id,
           key: legIndex + ":" + row.id,
           km: km + (ratio * leg.distance) / 1000,
-          minutes: minutes + (ratio * leg.duration) / 60,
+          minutes: minutes + (timeRatio * leg.duration) / 60,
           off: off * 1.25,
         });
     }

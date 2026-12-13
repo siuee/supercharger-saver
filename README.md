@@ -8,6 +8,10 @@ Open [the trip planner](https://supercharger-saver.vercel.app/trip.html) from **
 
 The server sends coordinates to OSRM and projects the catalog onto each leg. Set TRIP_ROUTER to your own OSRM base URL for higher traffic. The public endpoint is best effort. No route history is stored in the app database. Recent places are an optional browser preference.
 
+Select a nearby or itinerary card to center the map on that charger. Station directory cards link to the same map. Buttons and schedule controls retain their own actions.
+
+Arrival estimates use OSRM segment durations scaled to include each step’s turn delays. The default 10% minimum top-up avoids short stops. Choose Any amount for unrestricted price comparisons. Required stops are exempt. Faster alternatives show the impact on total travel time and cost when both plans have complete prices in one currency.
+
 A web worker compares reachable charge levels with a reserve, detour estimates and station-local prices. It checks 24 hourly departures for comparable priced trips. This is a bounded estimate. Verify range, road access and actual rates in the vehicle. Missing rates stay unpriced and older observations require opt-in. Model presets are editable estimates.
 
 Nearby mileage examples use 26 and 29 kWh per 100 miles for 2024 Model 3 and Y Long Range AWD respectively, from the [EPA fuel economy guide](https://www.fueleconomy.gov/feg/pdfs/guides/feg2024.pdf). Consumption varies with configuration and conditions.

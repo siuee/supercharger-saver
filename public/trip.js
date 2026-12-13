@@ -1,3 +1,6 @@
+import { centerMarker, enableCards } from "./focus-map.js";
+const markers = new Map();
+import { teslaMapUrl } from "./logic.js";
 import { parseTrip } from "./route.js";
 import { candidates } from "./optimizer.js";
 const $ = (s) => document.querySelector(s),
@@ -232,6 +235,7 @@ function optimize() {
   status("Comparing stops and departure times…");
   options = {
     battery: num("battery"),
+    minCharge: num("minimum"),
     start: num("start"),
     limit: num("limit"),
     wh: num("wh"),
@@ -263,11 +267,16 @@ function optimize() {
       rows = candidates(data, options);
     }
     lastPlan = message.plan;
-    display(lastPlan, currencies.size > 1 || message.mixed, message.wider);
+    display(
+      lastPlan,
+      currencies.size > 1 || message.mixed,
+      message.wider,
+      message.alternative,
+    );
     status(
       lastPlan
         ? "Checking the next 24 departure hours…"
-        : "Try a higher starting charge, a wider corridor or fewer required stops.",
+        : "Try a higher starting charge, a wider corridor or Any amount for minimum top-up.",
     );
   };
   worker.postMessage({ data, options, departure });
@@ -278,7 +287,7 @@ const cash = (n, c, unitRate = false) =>
     currency: c,
     ...(unitRate ? { minimumFractionDigits: 2, maximumFractionDigits: 4 } : {}),
   }).format(n);
-function display(plan, mixed, wider) {
+function display(plan, mixed, wider, alternative) {
   $("#results").hidden = false;
   const summary = $("#summary"),
     stops = $("#stops"),
@@ -347,6 +356,36 @@ function display(plan, mixed, wider) {
         " estimated extra driving",
       summary,
     );
+    if (
+      alternative &&
+      !alternative.unknown &&
+      !plan.unknown &&
+      !mixed &&
+      alternative.time + 1 < time
+    ) {
+      const currency = visits[0].site.book.currency;
+      const delta = alternative.cost - plan.cost;
+      make(
+        "p",
+        "Faster option · " +
+          alternative.stops.length +
+          " stop" +
+          (alternative.stops.length === 1 ? "" : "s") +
+          " · " +
+          duration(time - alternative.time) +
+          " less travel time · " +
+          cash(alternative.cost, currency) +
+          " (" +
+          cash(Math.abs(delta), currency) +
+          (delta < 0 ? " less" : " more") +
+          ")",
+        summary,
+      );
+      button(summary, "Show faster route", () => {
+        $("#mode").value = "time";
+        optimize();
+      });
+    }
     if (visits.some((x) => x.site.saved))
       make(
         "p",
@@ -355,7 +394,11 @@ function display(plan, mixed, wider) {
       );
     visits.forEach(({ site, rate, add, wait, arrival, before, after }, i) => {
       const card = make("article", "", stops);
-      make("h3", i + 1 + ". " + site.name, card);
+      const heading = make("h3", "", card);
+      const focus = button(heading, i + 1 + ". " + site.name, () => {});
+      focus.className = "locate-card";
+      focus.dataset.marker = site.key;
+      focus.setAttribute("aria-label", "Show " + site.name + " on map");
       make(
         "p",
         stamp(arrival, site.book?.zone) +
@@ -365,7 +408,7 @@ function display(plan, mixed, wider) {
           "% → " +
           Math.round((100 * after) / options.battery) +
           "% · " +
-          Math.ceil(wait) +
+          Math.round(wait) +
           " min",
         card,
       );
@@ -391,15 +434,22 @@ function display(plan, mixed, wider) {
             stamp(Date.parse(b.updated), b.zone),
           card,
         );
-      const a = make("a", "Station details", card);
+      const actions = make("div", "", card);
+      actions.className = "link-row";
+      const a = make("a", "Station details", actions);
       a.href = "/station/" + encodeURIComponent(site.id);
-      const link = make("a", "Directions", card);
+      const link = make("a", "Google Maps directions ↗", actions);
       link.href =
         "https://www.google.com/maps/dir/?api=1&destination=" +
         site.lat +
         "," +
         site.lng;
-      link.style.marginLeft = "16px";
+      const verify = make("a", "Verify on Tesla ↗", actions);
+      verify.href = teslaMapUrl(site.id);
+      for (const item of [link, verify]) {
+        item.target = "_blank";
+        item.rel = "noopener noreferrer";
+      }
     });
   }
   make("option", "Choose a station along the route", pick).value = "";
@@ -430,6 +480,7 @@ function draw(plan) {
   }
   map.invalidateSize();
   layers.clearLayers();
+  markers.clear();
   const line = L.polyline(data.line, { color: "#08644f", weight: 4 }).addTo(
     layers,
   );
@@ -457,6 +508,8 @@ function draw(plan) {
     }).addTo(layers);
     const label = document.createElement("span");
     label.textContent = title;
+    marker.baseOffset = active ? 1000 : 0;
+    markers.set(s.key, marker);
     marker.bindTooltip(label).on("click", () => toggle(s.key));
   }
 }
@@ -473,10 +526,32 @@ function hours(list) {
     );
     return;
   }
-  make("h3", "Lowest estimated departure · " + stamp(list[0].departure), host);
+  const current = list.find((h) => h.departure === lastPlan.departure);
+  const best = list[0];
+  make(
+    "h3",
+    (list.length === 24
+      ? "Lowest estimated departure"
+      : "Lowest among " + list.length + " priced departures") +
+      " · " +
+      stamp(best.departure),
+    host,
+  );
+  if (current)
+    make(
+      "p",
+      cash(best.cost, best.currency) +
+        " · " +
+        (current.cost - best.cost >= 0.005
+          ? "Save " +
+            cash(current.cost - best.cost, best.currency) +
+            " compared with your selected time."
+          : "Your departure is already at the lowest estimated cost."),
+      host,
+    );
   make(
     "p",
-    "Next 24 hourly starts, sorted by charging cost. Select a time to update this route.",
+    "Fully priced options from the next 24 hourly starts, shown in your time zone. Select a time to replan.",
     host,
   );
   for (const h of list)
@@ -494,4 +569,24 @@ function hours(list) {
     );
 }
 
+enableCards($("#stops"), (key) => {
+  if (!map) {
+    status("Map unavailable. Use Google Maps directions.");
+    return;
+  }
+  document
+    .querySelectorAll("#stops .locate-card")
+    .forEach((el) =>
+      el
+        .closest("article")
+        .classList.toggle("selected", el.dataset.marker === key),
+    );
+  centerMarker(map, markers, key);
+});
+$("#fit").onclick = () => {
+  if (map) {
+    draw(lastPlan);
+    $("#stops .selected")?.classList.remove("selected");
+  }
+};
 $("#controls").disabled = false;

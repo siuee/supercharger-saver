@@ -21,5 +21,6 @@ for(const file of ['index.html','world.html']){
 }
 test('canonical homepage redirect and sitemap discovery',()=>{
  assert.ok(read('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'));
+ for(const rule of JSON.parse(readFileSync('vercel.json')).headers)assert.deepEqual(Object.keys(rule).sort(),['headers','source']);
  assert.ok(JSON.parse(readFileSync('vercel.json')).redirects.some(r=>r.source==='/index.html'&&r.destination==='/'&&r.permanent));
 });

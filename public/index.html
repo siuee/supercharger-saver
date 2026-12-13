@@ -12,13 +12,13 @@
 <meta name="google-site-verification" content="kK-7PXy1_u470BBYunNGae68y82j_NT-eBNYpBXrW-Q">
 <meta name="google-site-verification" content="e-ENNaXZU19mnBjGO02mkTzBxdnPO7AXjoBtWLP_HIA" />
 <meta name="theme-color" content="#f6f9f6">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-title" content="Supercharger Saver">
 <meta name="application-name" content="Supercharger Saver">
 <link rel="canonical" href="https://supercharger-saver.vercel.app/">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="/icon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Supercharger Saver">
 <meta property="og:locale" content="en_US">
@@ -116,68 +116,60 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="/dashboard.css">
+<link rel="stylesheet" href="/saver.css">
 
-<link rel="apple-touch-icon" href="/icon-192.png"></head>
-<body>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body class="pending">
 <header>
- <a class="logo" href="/"><img width="36" height="36" src="/icon.svg" alt="">Supercharger Saver</a>
+ <a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a>
  <nav><a href="/world.html" aria-label="Browse worldwide Supercharger prices">Worldwide ↗</a><button id="about">How it works</button></nav>
 </header>
 <main>
  <section class="hero">
-  <h1>Charge smarter.<br><span>Spend less.</span></h1>
-  <p>Compare Tesla Supercharger prices nearby. See what you could save by waiting up to 24 hours.</p>
-  <img fetchpriority="high" width="500" height="210" src="/road.svg" alt="">
+  <h1>Find cheaper Tesla<br>Supercharging.</h1>
+  <p>Compare nearby Tesla rates now and over the next 24 hours.</p>
+  <img width="500" height="210" src="/road.svg" alt="">
  </section>
  <form id="search" class="searchbox">
   <div class="location-input">
    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-   <input type="text" id="location" aria-label="City, ZIP code or address" placeholder="City, postal code or address" autocomplete="off" required minlength="2" maxlength="200" enterkeyhint="search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="suggestions">
+   <input type="search" id="location" aria-label="City, ZIP code or address" placeholder="City, ZIP or address" autocomplete="off" required minlength="2" maxlength="200" enterkeyhint="search" aria-controls="suggestions">
    <button class="primary" id="searchBtn">Search</button>
-   <div id="suggestions" role="listbox" aria-label="Matching locations"></div>
+   <div id="suggestions" aria-label="Matching locations"></div>
   </div>
   <button type="button" id="locate"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4"/></svg>Use my location</button>
- </form>
- <div class="tools">
- <label>Charge <input id="energy" type="number" min="1" max="200" step="0.1" required value="40"> kWh</label>
- <button id="cost">Calculator</button><button id="filter">Filters</button>
- <button id="saved">Saved</button><button id="install" hidden>Install</button>
- </div>
- <dialog id="filters" aria-labelledby="filterTitle"><form method="dialog">
- <h2 id="filterTitle">Search settings</h2>
- <label>Radius<select id="radius" aria-label="Search radius">
+  <select id="radius" aria-label="Search radius">
       <option value="10">Within 10 mi</option>
       <option value="25" selected>Within 25 mi</option>
       <option value="50">Within 50 mi</option>
       <option value="100">Within 100 mi</option>
-    </select></label>
- <label>Vehicle rate <select id="rateType" aria-label="Pricing category">
-        <option value="member">Tesla vehicle</option>
-        <option value="public">Non-Tesla non-member</option><option value="subscription">Non-Tesla membership</option>
-      </select></label>
-      <label>Speed<select id="power" aria-label="Minimum power">
-        <option value="0">Any charging speed</option>
-        <option value="150">150+ kW</option>
-        <option value="250">250+ kW</option>
-      </select></label>
- <p>Check regional eligibility and connector access with Tesla. Missing membership rates stay unavailable.</p>
- <label>Schedules<select id="fresh"><option value="all">All stations</option><option value="recent">Recent only</option><option value="old">Reference only</option></select></label>
- <label>Distance<select id="units"><option>mi</option><option>km</option></select></label>
- <label>Clock<select id="clock"><option value="12">12 hour</option><option value="24">24 hour</option></select></label>
- <button class="primary">Show results</button></form></dialog>
- <div id="status" role="status"></div><button hidden id="retry">Retry</button>
- <noscript>Turn on JavaScript for nearby prices or <a href="/superchargers">browse stations worldwide</a>.</noscript><div id="first"><h2>Explore a city</h2><div class="chips"><a href="/?q=Irving%2C%20TX">Irving, TX</a><a href="/?q=London%2C%20UK">London, UK</a><a href="/?q=Sydney%2C%20Australia">Sydney, Australia</a><a href="/world.html">Worldwide →</a></div></div>
- <div id="alert" role="status"></div><div id="results" hidden>
- <div id="notice" aria-live="polite"></div>
+    </select>
+  </form>
+
+  <div id="status" role="status" aria-live="polite">Starting with Irving, Texas. Use your location or search anywhere.</div>
+
+
+  <div class="notice"><div id="notice"><div class="deal">Checking nearby prices…</div><div class="deal">Comparing time windows…</div></div></div>
   <div class="controls">
     <div class="tabs" role="group" aria-label="Sort chargers">
-      <button data-sort="now" class="active" aria-pressed="true">Cheapest now</button>
-      <button data-sort="later" aria-pressed="false">Cheapest later</button>
-      <button data-sort="earliest" aria-pressed="false">Earliest cheap window</button>
-      <button data-sort="distance" aria-pressed="false">Nearest charger</button><button data-sort="value" aria-pressed="false">Best overall value</button>
+      <button data-sort="now" class="active" aria-pressed="true">Now</button>
+      <button data-sort="later" aria-pressed="false">Next 24h</button>
+      <button data-sort="earliest" aria-pressed="false">Earliest low</button>
+      <button data-sort="distance" aria-pressed="false">Nearest</button>
     </div>
-    <button id="mapToggle" aria-controls="overview" aria-expanded="false">Show map</button>
+    <div class="filters">
+      <select id="rateType" aria-label="Pricing category">
+        <option value="member">Tesla</option>
+        <option value="public">Non-member rate</option><option value="subscription">EV member</option>
+      </select>
+      <select id="power" aria-label="Minimum power">
+        <option value="0">Any speed</option>
+        <option value="150">150+ kW</option>
+        <option value="250">250+ kW</option>
+      </select>
+      <button class="mobile-map" id="mapToggle" aria-controls="overview" aria-expanded="false">Show map</button>
+    </div>
   </div>
   <label class="savedChoice" hidden><input type="checkbox" id="includeSaved"><span id="savedHint"></span></label>
   <p id="sortHelp" class="small" hidden>Earliest start of each station’s lowest daily rate → lower price → shorter distance. “Go now” means that rate is available now; travel time is not included.</p>
@@ -193,12 +185,12 @@
         <div id="alternatives" aria-live="polite"></div>
         <p class="small">Data from <a href="https://afdc.energy.gov/">DOE AFDC</a> and <a href="https://openchargemap.org/">Open Charge Map</a> contributors via <a href="https://ev-charging-price-api.onrender.com/">EV Charging Price API</a>.</p>
       </details>
-      <div id="cards"></div>
+      <div id="cards" class="cards"><article class="card"><h3>Irving, TX · Story Road West</h3><p>3575 Story Rd W, Irving, TX 75038</p><a href="/station/45386">Check the station schedule →</a></article><article class="card"><h3>Dallas, TX · South Riverfront Boulevard</h3><p>801 S Riverfront Blvd, Dallas, TX 75207</p><a href="/station/DallasTXCentralQ322">Check the station schedule →</a></article></div>
       <button id="more" class="secondary" hidden>Show more stations</button>
     </section>
     <aside class="aside">
       <div class="mapwrap">
-        <div class="mapbar"><span id="mapKey">Nearby prices per kWh</span><button id="here" hidden>Search this area</button><button id="mapMode">Fit all</button></div>
+        <div class="mapbar"><span id="mapKey">Nearby prices per kWh</span><button id="mapMode">Fit all</button></div>
         <div id="overview"></div>
       </div>
       <div class="insight">
@@ -206,16 +198,18 @@
         <h3 id="insightTitle">The right stop.<br>The right time.</h3>
         <p id="insightText">Compare the price now with the lowest published rate over the next 24 hours. No opening every pin, one at a time.</p>
         <button id="explain">Understand the prices →</button>
+        <div class="energy">
+          <label for="energy">Your estimated charge</label>
+          <span><input id="energy" type="number" inputmode="numeric" min="1" max="200" step="1" value="40" aria-label="Estimated energy in kWh"> kWh</span>
+        </div>
       </div>
       <div class="footnote">Distances are straight-line estimates, not driving distance. Stall counts are installed capacity, not live availability. Check access and pricing before you drive.</div>
     </aside>
   </div>
 
- </div>
- <nav id="dock" aria-label="Quick access"><button id="find"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 .01 14A7 7 0 0 0 10 3M15 15l6 6"/></svg>Find</button><button id="mapNav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Map</button><button id="costNav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20H5zM8 7h8m-8 5h1m3 0h1m3 0h.1M8 17h1m3 0h1m3 0h.1"/></svg>Costs</button><button id="savedNav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Saved</button></nav>
- <section class="sources"><button id="scoutHelp">How prices refresh ↗</button><p id="syncStatus" role="status">Checking coverage…</p><button id="aboutMobile">How to compare rates ↗</button></section>
+  <section class="sources"><button id="scoutHelp">How prices refresh ↗</button><p id="syncStatus" role="status"></p><button id="aboutMobile">How to compare rates ↗</button></section>
   <p><a href="/superchargers">Browse Superchargers by country and city →</a></p>
-  <section class="seo"><h2>Plan your charging stop</h2><p><a href="/guides/membership.html">Supercharger membership calculator</a></p><p><a href="/guides/home-vs-public.html">Home charging vs Supercharging</a></p><p><a href="/guides/model-y.html">Tesla Model Y charging calculator</a></p>
+  <section class="seo"><h2>Plan your charging stop</h2>
    <p><a href="/guides/charging-cost.html">Calculate charging costs</a> · <a href="/guides/cheapest-time.html">Choose the cheapest time</a> · <a href="/guides/reading-rates.html">Understand price labels</a></p>
   </section>
   <section class="seo" aria-labelledby="seo-heading">
@@ -254,6 +248,7 @@
   <div class="modalhead"><h2 id="modalTitle"></h2><button class="close" aria-label="Close dialog">×</button></div>
   <div id="modalBody" tabindex="-1"></div>
 </dialog>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

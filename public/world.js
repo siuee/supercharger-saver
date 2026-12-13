@@ -27,11 +27,15 @@ function card(s){
  '<small>'+esc([s.address,s.country].filter(Boolean).join(' · '))+'</small>'+
  (rates?'<div class="prices">'+rates+'</div>':'<p class="muted">No saved rate available</p>')+'</article>';
 }
+const normalize=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function render(){
- const token=++generation,q=$('query').value.toLowerCase().trim(),country=$('country').value,show=$('show').value;
+ const token=++generation,q=normalize($('query').value).split(' ').filter(Boolean),country=$('country').value,show=$('show').value;
  const matches=stations.filter(s=>{
   if(country&&s.country!==country)return false;
-  if(q&&![s.name,s.country,s.address,s.id].join(' ').toLowerCase().includes(q))return false;
+  if(q.length){
+   s.searchText??=normalize([s.name,s.country,s.address,s.id].join(' '));
+   if(!q.every(word=>s.searchText.includes(word)))return false;
+  }
   const a=books(s);
   if(show==='all')return true;
   if(show==='missing')return !a.length;
@@ -57,8 +61,13 @@ function render(){
 }
 function reset(){offset=0;all=false;render();}
 $('filters').onsubmit=e=>e.preventDefault();
-$('filters').oninput=reset;
-$('filters').onreset=()=>queueMicrotask(reset);
+let timer;
+$('filters').oninput=e=>{
+ clearTimeout(timer);
+ if(e.target.id==='query')timer=setTimeout(reset,140);
+ else reset();
+};
+$('filters').onreset=()=>{clearTimeout(timer);timer=setTimeout(reset,0);};
 $('expand').onclick=()=>{offset=0;all=!all;render();};
 for(const [id,delta] of [['prev',-size],['next',size]])$(id).onclick=()=>{offset+=delta;render();$('results').scrollIntoView();};
 try{

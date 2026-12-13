@@ -14,7 +14,7 @@
 <body><header><a class="logo" href="/">Supercharger Saver</a><nav><a href="/world.html">Search prices</a></nav></header>
 <main class="place"><a href="/">← Nearby prices</a><h1>Long-distance charging estimate</h1>
 <p>Find Superchargers along your drive. Compare stops by estimated price or travel time.</p>
-<form id="trip">
+<form id="trip"><fieldset id="controls" disabled><legend>Trip details</legend>
 <div class="pair"><label>Quick plan<input id="quick" placeholder="Dallas to Houston via Austin" maxlength="400"></label><button type="button" id="parse">Fill route</button></div>
 <div id="places"><label>From<input required placeholder="City or address" maxlength="180"></label><label>To<input required placeholder="Destination" maxlength="180"></label></div>
 <div class="row"><button type="button" id="swap">Swap ends</button><button type="button" id="add">+ Add place</button><label><input type="checkbox" id="round"> Round trip</label></div>
@@ -37,7 +37,7 @@
 </div></details>
 <div id="recent"></div><button class="primary" id="go">Find charging stops</button>
 <p class="small">Place searches use Photon. Route coordinates go to OSRM via FOSSGIS. Check your car’s navigation, access and rates before driving.</p>
-</form>
+</fieldset></form><noscript>Enable JavaScript to calculate a trip.</noscript>
 <p role="status" id="status"></p>
 <div id="results" hidden><h2>Your route</h2><section id="summary"></section>
 <div id="map"></div><p id="key">Select a pin to require a stop. Numbers show the planned order. The line shows the main road route.</p>

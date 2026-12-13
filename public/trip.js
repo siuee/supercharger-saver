@@ -272,12 +272,11 @@ function optimize() {
   };
   worker.postMessage({ data, options, departure });
 }
-const cash = (n, c) =>
+const cash = (n, c, unitRate = false) =>
   new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: c,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 3,
+    ...(unitRate ? { minimumFractionDigits: 2, maximumFractionDigits: 4 } : {}),
   }).format(n);
 function display(plan, mixed, wider) {
   $("#results").hidden = false;
@@ -313,7 +312,7 @@ function display(plan, mixed, wider) {
         duration(time) +
         " · " +
         visits.length +
-        " charging stops",
+        (visits.length === 1 ? " charging stop" : " charging stops"),
       summary,
     );
     const totals = new Map();
@@ -377,7 +376,7 @@ function display(plan, mixed, wider) {
           " kWh · " +
           (rate == null
             ? "Price unavailable"
-            : cash(rate, b.currency) +
+            : cash(rate, b.currency, true) +
               "/kWh · " +
               cash(rate * add, b.currency)),
         card,
@@ -494,3 +493,5 @@ function hours(list) {
       },
     );
 }
+
+$("#controls").disabled = false;

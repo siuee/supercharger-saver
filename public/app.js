@@ -1,3 +1,4 @@
+import {mileageExample} from './cost.js';
 import {centerMarker,enableCards} from '/focus-map.js';
 import {distance,evaluate,compareStops,teslaMapUrl,ageLabel} from '/logic.js';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -219,7 +220,7 @@ $('#locate').onclick=()=>{
 $('#radius').onchange=load;$('#power').onchange=()=>{render();loadAlternatives();};$('#rateType').onchange=render;const charge=$('#energy');
 function mileage(){
  const n=charge.valueAsNumber;
- $('#mileage').textContent=charge.validity.valid?n+' kWh is roughly '+Math.round(n*100/26)+' miles in a Model 3 or '+Math.round(n*100/29)+' miles in a Model Y.':'Enter 1 to 200 whole kWh.';
+ $('#mileage').textContent=charge.validity.valid?mileageExample(n):'Enter 1 to 200 whole kWh.';
 }
 mileage();
 charge.oninput=()=>{mileage();if(charge.validity.valid)render()};

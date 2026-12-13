@@ -13,13 +13,15 @@
 
 <section class="calc">
 <h2>How much energy do you need?</h2>
-<p>Use the energy estimate from your car, or calculate the change in stored energy using your usable battery capacity. The starting numbers are examples.</p>
+<p>Enter your current and target battery percentages. The example uses a 75 kWh battery. Replace it with your car’s usable capacity, or skip to the price comparison if you already know how many kWh you need.</p>
 <div class="inputs">
 <label>Usable capacity (kWh)<input id="capacity" type="number" inputmode="decimal" min="1" max="500" step="any" value="75" required></label>
 <label>Start (%)<input id="start" type="number" inputmode="decimal" min="0" max="100" step="any" value="20" required></label>
 <label>Target (%)<input id="target" type="number" inputmode="decimal" min="0" max="100" step="any" value="80" required></label>
 </div>
-<p id="estimate" aria-live="polite"></p><button class="secondary" id="apply">Use this energy estimate</button>
+<p id="estimate" class="range-note" aria-live="polite">45 kWh is roughly 173 miles in a Model 3 or 155 miles in a Model Y.</p>
+<p class="range-source">These examples use <a href="https://www.fueleconomy.gov/feg/pdfs/guides/feg2024.pdf">EPA combined ratings</a> for the 2024 Tesla Model 3 and Model Y Long Range AWD. Your mileage varies with speed, weather and charging losses.</p>
+<button class="secondary" id="apply">Use this estimate below</button>
 <h2>Compare two charging rates</h2>
 <p>Enter both prices in the same currency. For example, enter 0.17 for 17 US cents.</p>
 <div class="inputs">
@@ -27,7 +29,8 @@
 <label>Rate A per kWh<input id="a" required type="number" inputmode="decimal" min="0" max="1000000" step="any" value="0.17"></label>
 <label>Rate B per kWh<input id="b" required type="number" inputmode="decimal" min="0" max="1000000" step="any" value="0.16"></label>
 <label>Currency<select id="currency"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>INR</option><option>JPY</option></select></label>
-</div><p id="cost" role="status"></p>
+</div><p id="comparisonRange" class="range-note" aria-live="polite" hidden></p>
+<p id="cost" role="status"></p>
 <noscript>Multiply the energy in kWh by the rate per kWh. The interactive calculator requires JavaScript.</noscript>
 </section>
 <h2>What would a one-cent difference save?</h2>

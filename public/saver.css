@@ -210,3 +210,6 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 .trip-link{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-weight:700}
 
 .charge-step button:hover{text-decoration:none}
+
+.guide .range-note{background:#e8f6ef;color:var(--ink);padding:12px 16px;border-radius:12px;font-weight:650;line-height:1.5}
+.guide .range-source{font-size:14px;color:var(--muted)}

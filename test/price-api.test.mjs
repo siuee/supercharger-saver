@@ -40,6 +40,7 @@ test('import rejects count drift, future checks and changing deployments',async(
  const page={total:1,offset:0,results:[row]};
  const run=(a,b,c=a)=>{const replies=[a,b,c];return download(async()=>Response.json(replies.shift()));};
  assert.equal((await run(root,page)).rows.length,1);
+ assert.equal((await run({...root,stations:2,priced:1},page)).rows.length,1);
  await assert.rejects(run({...root,stations:2},page),/count mismatch/);
  await assert.rejects(run(root,{...page,results:[{...row,last_checked:'2099-01-01'}]}),/after snapshot/);
  await assert.rejects(run(root,page,{...root,scraped_at:'2026-12-11'}),/changed/);

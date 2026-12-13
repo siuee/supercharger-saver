@@ -3,8 +3,27 @@
 .pin.none{background:white;color:#444}
 
 :root{--ink:#123b32;--brand:#08644f;--line:#d9e4de;--muted:#526961;--paper:#f6f9f6;--mint:#cbfa73;--shadow:0 4px 14px #16412e08}
-*{box-sizing:border-box;scrollbar-color:#92b4a6 #eff4ef;scrollbar-width:thin}
-*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-thumb{background:#92b4a6;border-radius:8px}
+* { box-sizing: border-box }
+@media (forced-colors: none) {
+  :root { --scroll-track: #e9f1ed; --scroll-thumb: #487968 }
+  @supports selector(::-webkit-scrollbar) {
+    *::-webkit-scrollbar { width: 12px; height: 12px }
+    *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner {
+      background: var(--scroll-track);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border: 3px solid var(--scroll-track);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover { background: var(--brand) }
+    *::-webkit-scrollbar-thumb:active { background: var(--ink) }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    :root, * { scrollbar-color: var(--scroll-thumb) var(--scroll-track) }
+  }
+}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
 button,select,input{font:inherit;min-width:0;color:inherit}

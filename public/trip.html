@@ -24,7 +24,7 @@
 <label class="leave">Departure · local time<input type="datetime-local" id="when" required></label>
 </section>
 <section class="vehicle">
-<div class="garage"><label>Vehicle preset<select id="car"><option value="75,165">Model 3 Long Range</option><option value="75,185">Model Y Long Range</option><option value="95,205">Model S</option><option value="95,235">Model X</option><option value="">Custom EV</option></select></label>
+<div class="garage"><label>Vehicle preset<select id="car"><option value="60,135">Model 3 Standard</option><option value="75,165" selected>Model 3 Long Range</option><option value="60,169">Model Y Standard</option><option value="75,185">Model Y Long Range</option><option value="95,205">Model S</option><option value="95,235">Model X</option><option value="">Custom EV</option></select></label>
 <div class="showcar" aria-hidden="true"></div>
 <div class="charge"><label for="start">Starting battery</label><span><input type="number" id="start" value="80" min="1" max="100" required>%</span></div>
 <input type="range" min="1" max="100" value="80" id="level" aria-label="Adjust starting battery percentage">
@@ -53,7 +53,7 @@
 <div id="map"></div><button type="button" id="fit">Fit full route</button><p id="key">Select a pin to require a stop. Numbers show the planned order. The line shows the main road route.</p>
 <label>Require a charging stop<select id="pick"></select></label><div id="forced"></div>
 <div id="stops"></div><div id="hours"></div></div>
-<details><summary>How estimates work</summary><p>Model presets are adjustable examples. We apply a battery reserve at every stop, estimate detours at 1.25 times the perpendicular distance each way at 40 km/h, and allow five minutes per plug-in. Charging slows above 65%, with modeled limits of 120 and 55 kW and a 100 kW fallback when site power is unknown.</p>
+<details><summary>How estimates work</summary><p>Model presets are adjustable examples. Standard uses rear-wheel-drive highway estimates for mild weather. Your model year, speed and battery condition can change range. Adjust usable battery and consumption under Battery, weather and pricing. We apply a battery reserve at every stop, estimate detours at 1.25 times the perpendicular distance each way at 40 km/h, and allow five minutes per plug-in. Charging slows above 65%, with modeled limits of 120 and 55 kW and a 100 kW fallback when site power is unknown.</p>
 <p>The minimum top-up excludes stops you require. Choose Any amount if you need a short top-up. We compare a limited set of charge levels and keep alternatives by remaining charge. Costs use the station-local rate at arrival, excluding the initial battery, losses, fees and changing rates mid-session. Routes with less unpriced energy take priority in cost mode. Traffic, terrain, queues, road access and weather may change your result. Confirm your route in the car.</p></details>
 <footer>Routing by <a href="https://routing.openstreetmap.de/">OSRM / FOSSGIS</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="/">Nearby search</a></footer></main>
 

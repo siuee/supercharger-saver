@@ -6,7 +6,7 @@ Compare Tesla Find Us per-kWh schedules near a location now and over the next 24
 
 GitHub Actions runs npm run scrape daily at 11:27 UTC. It saves a worldwide open-station catalog from Supercharge.info in Neon, then for the US legacy path, requests Tesla Find Us charger details once per unique station, validates complete daily schedules, and stores station-local windows in Neon. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.
 
-GET /api/stations?lat=32.814&lng=-96.9489&radius=10 returns nearby stops with one bulk price query. GET /api/pricing?id=45384 returns one station. Both use the same source and age checks. The shared catalog is cached in memory, with a network fallback on cold start if the database catalog is missing or older than seven days. Visitor requests never fetch station prices or write GPS coordinates to the database.
+GET /api/stations?lat=32.814&lng=-96.9489&radius=10 returns nearby stops with one bulk price query. GET /api/pricing?id=45384 returns one station. Both use the same source and age checks. The shared Neon catalog is cached in memory for five minutes per server instance, with a network fallback on cold start if the database catalog is missing or older than seven days. Visitor requests never fetch station prices or write GPS coordinates to the database.
 
 Only Tesla schedules less than 24 hours old qualify. Historical Tesla schedules up to 30 days old appear separately in history. Estimates, demo values, unverified submissions, demand-based tariffs, weekday-specific schedules and per-minute rates are excluded. The browser evaluates the next 1,440 minutes in station time. Check the Tesla app before charging.
 

@@ -16,6 +16,12 @@ A web worker compares reachable charge levels with a reserve, detour estimates a
 
 Nearby mileage examples use 26 and 29 kWh per 100 miles for 2024 Model 3 and Y Long Range AWD respectively, from the [EPA fuel economy guide](https://www.fueleconomy.gov/feg/pdfs/guides/feg2024.pdf). Consumption varies with configuration and conditions.
 
+## Saved stations and other networks
+
+Expand Other fast chargers to see numbered EV pins for the current page. Select a card to center its pin or choose directions to open Google Maps. Changing pages replaces these pins. Other networks remain separate from Tesla price comparisons.
+
+Choose **☆ Save** on a charger, then open **★ Saved** in the header for map and directions links. Favorites use this browser’s local storage. Each record contains the station ID, display name, address and coordinates. Prices, search terms and the driver’s position are excluded. Clearing browser data or ending a private session can remove favorites. Use Remove to forget one station.
+
 ## Data flow
 
 GitHub Actions refreshes worldwide locations and queue membership daily at 11:27 UTC. Scheduled price imports require an authorized source. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.

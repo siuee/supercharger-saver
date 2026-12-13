@@ -213,3 +213,8 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 
 .guide .range-note{background:#e8f6ef;color:var(--ink);padding:12px 16px;border-radius:12px;font-weight:650;line-height:1.5}
 .guide .range-source{font-size:14px;color:var(--muted)}
+
+.pin.network{background:#284fa1;color:white;border-radius:6px}
+#overview .network-tip{max-width:min(230px,60vw);white-space:normal;overflow-wrap:anywhere}
+#alternatives .locate-card{min-height:44px;color:var(--brand)}
+#alternatives article.selected{border-radius:10px;padding-inline:10px}

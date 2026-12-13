@@ -4,7 +4,8 @@ export function enableCards(root, select) {
     const card = event.target.closest("article");
     if (
       !card ||
-      event.target.closest("a,button,details,summary,input,select") ||
+      event.target.closest("a,button,summary,input,select") ||
+      card.contains(event.target.closest("details")) ||
       window.getSelection()?.toString()
     )
       return;

@@ -88,3 +88,10 @@ test("distance preview and search preserve waypoint order, longitude first, and 
     assert.equal(points.length, 3);
   }
 });
+
+test("trip entry uses location fields without a separate quick plan", () => {
+  const page = asset("trip.html");
+  assert.doesNotMatch(page, /id="(quick|parse)"|Quick plan/);
+  assert.match(page, /id="places"/);
+  assert.match(page, /id="planTitle"/);
+});

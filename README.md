@@ -96,4 +96,4 @@ The Standard presets use EV Database estimates for 2026 rear-wheel-drive variant
 
 ### Finding a route
 
-Type at least two characters in From, To or an added stop. Tap a suggestion or use the arrow keys and Enter. Escape dismisses suggestions. Selecting all places previews road miles and driving time before charging or detours. You can also type the full route and submit directly. Search moves focus to the charging plan. Suggestions use Photon and route coordinates go to OSRM via FOSSGIS. Recent route storage remains opt-in.
+Type at least two characters in From, To or an added stop. Tap a suggestion or use the arrow keys and Enter. Escape dismisses suggestions. Selecting the final location starts planning automatically and scrolls to the charging plan. Road mileage and driving time exclude charging and detours. Use Find charging stops to recalculate after changing settings. You can also type the full route and submit directly. Search moves focus to the charging plan. Suggestions use Photon and route coordinates go to OSRM via FOSSGIS. Recent route storage remains opt-in.

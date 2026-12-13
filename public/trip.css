@@ -9,16 +9,11 @@
   margin: 16px 0;
 }
 .grid,
-#places,
-.pair {
+#places {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 12px 0;
-}
-.pair {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
 }
 label {
   display: block;
@@ -132,9 +127,6 @@ main p.small {
   }
   .place h1 {
     font-size: 28px;
-  }
-  .pair input {
-    font-size: 16px;
   }
   #map {
     height: 290px;

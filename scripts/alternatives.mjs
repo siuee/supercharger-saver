@@ -10,16 +10,42 @@ async function get(path){
 const before=await get('/health');
 if(before.status!=='ok'||before.data_age_hours>48||!before.last_run||!Number.isInteger(before.stations)||before.stations<1||before.stations>500000)throw Error('EV snapshot unavailable');
 const ids=new Set(),rows=[];
-for(let offset=0;offset<before.stations;offset+=1000){
- const page=await get('/stations?limit=1000&offset='+offset);
- if(page.offset!==offset||page.total!==before.stations||page.data.length!==Math.min(1000,page.total-offset))throw Error('Unexpected EV page');
- for(const item of page.data){
-  if(!item.id||ids.has(item.id))throw Error('Repeated EV station');
-  ids.add(item.id);
-  const row=alternative(item);
-  if(row)rows.push(row);
+const countries=await get('/stats/countries');
+if(countries.reduce((sum,c)=>sum+c.stations,0)!==before.stations)throw Error('Incomplete country totals');
+const groups=[];
+let codes=[],count=0;
+function flushCountries(){
+ if(codes.length)groups.push({codes:codes.join(','),count});
+ codes=[];count=0;
+}
+for(const {country,stations} of countries){
+ if(!/^[A-Z]{2}$/.test(country))throw Error('Unknown country format');
+ if(count+stations>3000||codes.length>=75)flushCountries();
+ codes.push(country);
+ count+=stations;
+}
+flushCountries();
+for(const group of groups){
+ const begin=ids.size;
+ const filters=group.count>10000?['nrel_afdc','openchargemap']:[''];
+ for(const source of filters){
+  let total;
+  for(let offset=0;offset===0||offset<total;offset+=1000){
+   const query=new URLSearchParams({country:group.codes,limit:'1000',offset:String(offset)});
+   if(source)query.set('source',source);
+   const page=await get('/stations?'+query);
+   total??=page.total;
+   if(page.offset!==offset||total!==page.total||total>group.count||page.data.length!==Math.min(1000,total-offset))throw Error('Unexpected EV page');
+   for(const item of page.data){
+    if(!item.id||ids.has(item.id))throw Error('Repeated EV station');
+    ids.add(item.id);
+    const row=alternative(item);
+    if(row)rows.push(row);
+   }
+  }
  }
- if(offset%20000===0)console.log('Read',ids.size);
+ if(ids.size-begin!==group.count)throw Error('Incomplete country batch');
+ console.log('Read',ids.size);
 }
 const after=await get('/health');
 const prev=await getSyncState('ev-public');

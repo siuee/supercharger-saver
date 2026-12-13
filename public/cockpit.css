@@ -191,6 +191,9 @@
   padding: 0;
   cursor: pointer;
 }
+#car {
+  color-scheme: dark;
+}
 #car option {
   background: #123b32;
   color: white;
@@ -226,12 +229,7 @@
 }
 #trip #level {
   appearance: none;
-  background: linear-gradient(
-      to right,
-      #cbfa73 var(--fill),
-      #ffffff33 var(--fill)
-    )
-    center / 100% 9px no-repeat;
+  background: transparent;
   padding: 0;
   margin: 0;
   min-height: 38px;
@@ -239,13 +237,47 @@
   cursor: pointer;
   accent-color: #cbfa73;
 }
+#level::-webkit-slider-runnable-track {
+  height: 9px;
+  background: linear-gradient(
+    to right,
+    var(--mint) var(--fill),
+    #ffffff33 var(--fill)
+  );
+  border-radius: 99px;
+}
+#level::-moz-range-track {
+  height: 9px;
+  background: #ffffff33;
+  border-radius: 99px;
+}
+#level::-moz-range-progress {
+  height: 9px;
+  background: var(--mint);
+  border-radius: 99px;
+}
 #level::-webkit-slider-thumb {
   appearance: none;
+  margin-top: -7px;
   width: 23px;
   height: 23px;
   background: white;
-  border-radius: 100%;
-  box-shadow: 0 0 0 5px #ffffff30;
+  border: 3px solid var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #cbfa7326;
+}
+#level::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  background: white;
+  border: 3px solid var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #cbfa7326;
+}
+@media (forced-colors: active) {
+  #trip #level {
+    appearance: auto;
+  }
 }
 .range-info {
   font-size: 13px;

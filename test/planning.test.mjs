@@ -53,3 +53,19 @@ test("planner exposes both route priorities and matched battery limits", () => {
   assert.match(page, /class="launch" role="status"/);
   assert.match(asset("cockpit.css"), /@keyframes dismiss/);
 });
+
+test("standard RWD presets use rounded highway estimates and preserve the initial long range selection", () => {
+  const html = asset("trip.html");
+  for (const [model, km] of [
+    ["3", 445],
+    ["Y", 355],
+  ]) {
+    const wh = Math.round(60000 / km);
+    assert.ok(
+      html.includes(
+        `<option value="60,${wh}">Model ${model} Standard</option>`,
+      ),
+    );
+  }
+  assert.match(html, /value="75,165" selected>Model 3 Long Range/);
+});

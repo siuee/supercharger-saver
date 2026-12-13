@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long-distance Tesla charging estimate | Supercharger Saver</title>
+<meta name="description" content="Compare arrival prices, charging stops and departure times on a road trip."><link rel="canonical" href="https://supercharger-saver.vercel.app/trip.html">
+<meta property="og:title" content="Long-distance Tesla charging estimate"><meta property="og:description" content="Compare arrival prices, charging stops and departure times on a road trip.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://supercharger-saver.vercel.app/trip.html">
+<meta property="og:image" content="https://supercharger-saver.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Long-distance Tesla charging estimate", "description": "Compare arrival prices, charging stops and departure times on a road trip.", "url": "https://supercharger-saver.vercel.app/trip.html"}</script>
+<link rel="stylesheet" href="/saver.css"><link rel="icon" href="/icon.svg">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/trip.css"></head>
+<body><header><a class="logo" href="/">Supercharger Saver</a><nav><a href="/world.html">Search prices</a></nav></header>
+<main class="place"><a href="/">← Nearby prices</a><h1>Long-distance charging estimate</h1>
+<p>Find Superchargers along your drive. Compare stops by estimated price or travel time.</p>
+<form id="trip">
+<div class="pair"><label>Quick plan<input id="quick" placeholder="Dallas to Houston via Austin" maxlength="400"></label><button type="button" id="parse">Fill route</button></div>
+<div id="places"><label>From<input required placeholder="City or address" maxlength="180"></label><label>To<input required placeholder="Destination" maxlength="180"></label></div>
+<div class="row"><button type="button" id="swap">Swap ends</button><button type="button" id="add">+ Add place</button><label><input type="checkbox" id="round"> Round trip</label></div>
+<div class="grid">
+<label>Leave at · your local time<input type="datetime-local" id="when" required></label>
+<label>Plan for<select id="mode"><option value="cost">Lowest estimated cost</option><option value="time">Least estimated time</option></select></label>
+<label>Car · example settings<select id="car"><option value="75,165">Model 3 Long Range</option><option value="75,185">Model Y Long Range</option><option value="95,205">Model S</option><option value="95,235">Model X</option><option value="">Custom EV</option></select></label>
+<label>Starting battery (%)<input type="number" id="start" value="80" min="1" max="100" required></label>
+</div>
+<details><summary>Battery, weather and pricing</summary><div class="grid">
+<label>Usable battery (kWh)<input id="battery" type="number" min="10" max="300" value="75" step="any" required></label>
+<label>Consumption (Wh/km)<input type="number" id="wh" min="50" max="900" value="165" required></label>
+<label>Minimum arrival (%)<input type="number" id="reserve" min="1" max="95" value="15" required></label>
+<label>Charge up to (%)<input type="number" id="limit" min="5" max="100" value="80" required></label>
+<label>Price category<select id="type"><option value="member">Tesla</option><option value="public">Other EV</option><option value="subscription">Other EV membership</option></select></label>
+<label>Search corridor<select id="width"><option value="15">Close · 15 km</option><option value="35">Wider · 35 km</option></select></label>
+<label><input id="winter" type="checkbox"> Winter (+20% energy)</label>
+<label><input id="saved" type="checkbox"> Include older prices for estimates</label>
+<label><input id="remember" type="checkbox"> Remember recent routes locally</label>
+</div></details>
+<div id="recent"></div><button class="primary" id="go">Find charging stops</button>
+<p class="small">Place searches use Photon. Route coordinates go to OSRM via FOSSGIS. Check your car’s navigation, access and rates before driving.</p>
+</form>
+<p role="status" id="status"></p>
+<div id="results" hidden><h2>Your route</h2><section id="summary"></section>
+<div id="map"></div><p id="key">Select a pin to require a stop. Numbers show the planned order. The line shows the main road route.</p>
+<label>Require a charging stop<select id="pick"></select></label><div id="forced"></div>
+<div id="stops"></div><div id="hours"></div></div>
+<details><summary>How estimates work</summary><p>Model presets are adjustable examples. We apply a battery reserve at every stop, estimate detours at 1.25 times the perpendicular distance each way at 40 km/h, and allow five minutes per plug-in. Charging slows above 65%, with modeled limits of 120 and 55 kW and a 100 kW fallback when site power is unknown.</p>
+<p>We compare a limited set of charge levels and keep alternatives by remaining charge. Costs use the station-local rate at arrival, excluding the initial battery, losses, fees and changing rates mid-session. Routes with less unpriced energy take priority in cost mode. Traffic, terrain, queues, road access and weather may change your result. Confirm your route in the car.</p></details>
+<footer>Routing by <a href="https://routing.openstreetmap.de/">OSRM / FOSSGIS</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="/">Nearby prices</a></footer></main>
+
+<script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module" src="/trip.js"></script>
+</body>
+</html>

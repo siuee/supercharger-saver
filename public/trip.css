@@ -1,0 +1,154 @@
+#trip,
+#summary,
+#stops article,
+#hours:not(:empty) {
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 16px 0;
+}
+.grid,
+#places,
+.pair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.pair {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+  min-width: 0;
+}
+input:not([type="checkbox"]),
+select,
+main button {
+  background: white;
+  border: 1px solid #9eb5ab;
+  border-radius: 10px;
+  min-height: 46px;
+  color: var(--ink);
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+input:not([type="checkbox"]),
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--brand);
+}
+main button {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--brand);
+}
+.row,
+#forced,
+#recent {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#go {
+  width: 100%;
+  background: var(--brand);
+  color: white;
+  margin-top: 12px;
+}
+#summary {
+  background: #def1e6;
+}
+#summary strong {
+  display: block;
+  font-size: 23px;
+}
+#map {
+  height: 360px;
+  border-radius: 16px;
+  background: #e7f2ed;
+  isolation: isolate;
+}
+#map button {
+  min-height: 0;
+}
+.dot {
+  background: white;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  text-align: center;
+  color: var(--ink);
+  font: bold 14px/24px system-ui;
+}
+.dot.active {
+  background: #123b32;
+  color: #cbfa73;
+}
+#status {
+  font-weight: 650;
+}
+#key,
+main p.small {
+  font-size: 14px;
+}
+#forced button,
+#places button,
+#recent button {
+  margin-top: 6px;
+}
+#hours {
+  max-height: 360px;
+  overflow: auto;
+}
+#hours button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+}
+@media (max-width: 650px) {
+  .grid,
+  #places {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #trip,
+  #summary,
+  #stops article {
+    padding: 14px;
+  }
+  .place h1 {
+    font-size: 28px;
+  }
+  .pair input {
+    font-size: 16px;
+  }
+  #map {
+    height: 290px;
+  }
+}
+#trip input[type="checkbox"] {
+  width: 18px;
+}
+#trip summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+#trip button:hover,
+.charge-step button:hover {
+  text-decoration: none;
+}

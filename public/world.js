@@ -74,6 +74,7 @@ try{
   for(const part of pages)stations.push(...part.stations);
   $('summary').textContent='Loading '+stations.length+' of '+first.total+' stations…';
  }
+ stations=[...new Map(stations.map(station=>[station.id,station])).values()];
  stations.sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name));
  const countries=[...new Set(stations.map(s=>s.country))].sort();
  for(const country of countries)$('country').add(new Option(country,country));

@@ -182,3 +182,5 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 .place .prices section{background:var(--paper);padding:14px;border-radius:12px}
 .place .prices strong{display:block;font-size:18px}.place .prices .recent{background:#e3f3e8}
 .place article details{border:0}.place article summary{color:var(--brand)}
+
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;line-height:1.6;font-size:13px;color:#536b61}

@@ -6,4 +6,5 @@
     <priority>1.0</priority>
   </url>
   <url><loc>https://supercharger-saver.vercel.app/world.html</loc></url>
+  <url><loc>https://supercharger-saver.vercel.app/superchargers</loc></url>
 </urlset>

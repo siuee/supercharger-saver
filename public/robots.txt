@@ -6,3 +6,4 @@ Disallow: /api/sync
 Disallow: /api/ingest
 
 Sitemap: https://supercharger-saver.vercel.app/sitemap.xml
+Sitemap: https://supercharger-saver.vercel.app/locations.xml

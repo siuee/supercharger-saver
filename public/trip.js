@@ -61,6 +61,11 @@ function places(names) {
       $("#places"),
     );
     const input = make("input", "", label);
+    input.placeholder = mid
+      ? "Stop along the way"
+      : i
+        ? "Destination"
+        : "Starting city or address";
     input.value = name;
     input.required = true;
     input.maxLength = 180;
@@ -246,7 +251,7 @@ function optimize() {
     reserve: num("reserve"),
     winter: $("#winter").checked,
     saved: $("#saved").checked,
-    fast: $("#mode").value === "time",
+    fast: $("#trip").elements.priority.value === "time",
     width: num("width"),
     pins: data.pins,
   };
@@ -415,7 +420,7 @@ function display(plan, mixed, wider, alternative) {
         summary,
       );
       button(summary, "Show faster route", () => {
-        $("#mode").value = "time";
+        $("#trip").elements.priority.value = "time";
         optimize();
       });
     }
@@ -592,19 +597,18 @@ function hours(list) {
     "Fully priced options from the next 24 hourly starts, shown in your time zone. Select a time to replan.",
     host,
   );
-  for (const h of list)
-    button(
-      host,
-      stamp(h.departure) +
-        " · " +
-        cash(h.cost, h.currency) +
-        " · " +
-        duration(h.time),
-      () => {
-        $("#when").value = local(new Date(h.departure));
-        optimize();
-      },
-    );
+  const maxCost = Math.max(...list.map((h) => h.cost), 1);
+  for (const h of list) {
+    const choice = button(host, "", () => {
+      $("#when").value = local(new Date(h.departure));
+      optimize();
+    });
+    make("span", stamp(h.departure), choice);
+    make("strong", cash(h.cost, h.currency), choice);
+    make("small", duration(h.time), choice);
+    choice.style.setProperty("--cost", (100 * h.cost) / maxCost + "%");
+    choice.setAttribute("aria-pressed", String(h === current));
+  }
 }
 
 enableCards($("#stops"), (key) => {
@@ -627,4 +631,23 @@ $("#fit").onclick = () => {
     $("#stops .selected")?.classList.remove("selected");
   }
 };
+function updateBattery() {
+  const percent = Math.min(100, Math.max(0, num("start")));
+  $("#level").value = percent;
+  $("#level").style.setProperty("--fill", percent + "%");
+  const energy = (num("battery") * Math.max(0, percent - num("reserve"))) / 100;
+  const use = num("wh") * ($("#winter").checked ? 1.2 : 1);
+  $("#rangeHint").textContent =
+    use > 0 && energy > 0
+      ? "≈ " + miles((1000 * energy) / use) + " before reserve"
+      : "Check battery and reserve";
+}
+$("#level").oninput = () => ($("#start").value = $("#level").value);
+$("#trip").addEventListener("input", updateBattery);
+$("#car").addEventListener("change", () => {
+  updateBattery();
+  if (!$("#car").value) $("#trip details").open = true;
+});
+updateBattery();
 $("#controls").disabled = false;
+$(".launch").remove();

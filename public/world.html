@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Worldwide prices · Supercharger Saver</title>
+<title>Worldwide Tesla Supercharger Prices | Supercharger Saver</title>
+<meta name="description" content="Search Tesla Supercharger prices by country, city or station. Compare saved rates, local pricing windows and the last check date for each charger.">
+<link rel="canonical" href="https://supercharger-saver.vercel.app/world.html">
+<meta name="theme-color" content="#f6f9f6">
+<link rel="icon" href="/icon.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://supercharger-saver.vercel.app/world.html">
+<meta property="og:title" content="Worldwide Tesla Supercharger Prices | Supercharger Saver">
+<meta property="og:description" content="Search Tesla Supercharger prices by country, city or station. Compare saved rates, local pricing windows and the last check date for each charger.">
+<meta property="og:image" content="https://supercharger-saver.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Worldwide Tesla Supercharger Prices | Supercharger Saver">
+<meta name="twitter:description" content="Search Tesla Supercharger prices by country, city or station. Compare saved rates, local pricing windows and the last check date for each charger.">
+<meta name="twitter:image" content="https://supercharger-saver.vercel.app/og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Worldwide Tesla Supercharger Prices | Supercharger Saver", "description": "Search Tesla Supercharger prices by country, city or station. Compare saved rates, local pricing windows and the last check date for each charger.", "url": "https://supercharger-saver.vercel.app/world.html"}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#14241f;font:15px/1.55 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:24px 4%}
 a{color:#046044;font-weight:650}header,footer,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
@@ -16,9 +30,11 @@ footer{padding:16px 0 40px}#results{scroll-margin:12px}p{margin:12px 0}
 body{background:#f6f9f6;color:#123b32}#summary{color:#cbfa73;background:#123b32}
 button,input,select{min-height:44px;font-size:16px}
 @media(max-width:600px){main{padding-top:14px}header{font-size:13px}form{display:grid;grid-template-columns:1fr 1fr}input,#show{grid-column:1/-1}#show{grid-row:2}article{padding:14px}.line h2{width:100%}.line{gap:6px}h1{margin-top:20px;font-size:29px}#summary{font-size:15px;padding:16px}footer{font-size:13px}}
+#summary{min-height:100px}#list{min-height:360px}#results{min-height:50px}
+@media(max-width:600px){#summary{min-height:104px}#results{min-height:80px}}
 </style></head><body><main>
 <header><a href="/">← Nearby search</a><b>Supercharger Saver</b></header>
-<h1>Worldwide charging prices</h1>
+<h1>Worldwide Tesla Supercharger prices</h1>
 <div id="summary" role="status">Loading worldwide stations…</div>
 <p>Driver rates are shown where available. Older prices are for reference only. Expand a schedule for local times.</p>
 <form id="filters">

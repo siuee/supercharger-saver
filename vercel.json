@@ -8,10 +8,12 @@
       "maxDuration": 300
     }
   },
+  "redirects": [{"source":"/index.html","destination":"/","permanent":true}],
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [
+      "redirects": [{"source":"/index.html","destination":"/","permanent":true}],
+  "headers": [
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
@@ -36,7 +38,8 @@
     },
     {
       "source": "/sitemap.xml",
-      "headers": [
+      "redirects": [{"source":"/index.html","destination":"/","permanent":true}],
+  "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
@@ -49,7 +52,8 @@
     },
     {
       "source": "/robots.txt",
-      "headers": [
+      "redirects": [{"source":"/index.html","destination":"/","permanent":true}],
+  "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
@@ -58,7 +62,8 @@
     },
     {
       "source": "/og.jpg",
-      "headers": [
+      "redirects": [{"source":"/index.html","destination":"/","permanent":true}],
+  "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=86400, immutable"

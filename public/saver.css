@@ -161,3 +161,12 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 .savedChoice b{display:block;font-size:14px}
 .rate.saved{color:#86520b}
 #sortHelp{margin:0 0 16px}
+
+.hero img{height:auto}
+#cards{min-height:300px}
+.pending .savedChoice[hidden]{display:block!important;visibility:hidden;min-height:64px}
+.pending .notice{min-height:116px}
+.pending #status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:900px){.pending .notice{min-height:172px}.pending .savedChoice[hidden]{min-height:82px}}
+@media(max-width:760px){.hero h1{font-size:clamp(23px,6.5vw,36px)}}
+@media(max-width:380px){.pending .savedChoice[hidden]{min-height:101px}}

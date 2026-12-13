@@ -37,8 +37,9 @@ jobs:
         env:
           REVIEWED_BATCH: ${{ inputs.reviewed }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      - run: npm run scrape
-        if: inputs.reviewed == '' && !inputs.catalog_only
+      - run: |
+          if [ -n "$TESLA_FEED_URL" ]; then npm run scrape; else echo 'No bulk export configured. Catalog updated.'; fi
+        if: inputs.reviewed == '' && !inputs.catalog_only && vars.PRICE_BATCHES != 'enabled'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           TESLA_FEED_URL: ${{ secrets.TESLA_FEED_URL }}

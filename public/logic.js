@@ -24,3 +24,10 @@ export function teslaMapUrl(id){
  url.searchParams.set('functionType','supercharger');
  return url.href;
 }
+
+export function ageLabel(updated,now=Date.now()){
+ const age=now-Date.parse(updated);
+ if(!(age>=0)||age>=30*86400000)return 'missing';
+ if(age<86400000)return 'recent';
+ return age<=7*86400000?'last-known':'historical';
+}

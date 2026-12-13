@@ -41,3 +41,9 @@ CREATE TABLE IF NOT EXISTS scout_wanted (
 );
 
 CREATE INDEX IF NOT EXISTS scout_wanted_priority_idx ON scout_wanted (hits DESC, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS price_queue (
+ station_id TEXT PRIMARY KEY,
+ attempted_at TIMESTAMPTZ,
+ active BOOLEAN NOT NULL DEFAULT TRUE
+);

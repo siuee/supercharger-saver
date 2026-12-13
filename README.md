@@ -4,11 +4,11 @@ Compare Tesla Find Us per-kWh schedules near a location now and over the next 24
 
 ## Data flow
 
-GitHub Actions runs npm run scrape daily at 11:27 UTC. It saves a worldwide open-station catalog from Supercharge.info in Neon, then for the US legacy path, requests Tesla Find Us charger details once per unique station, validates complete daily schedules, and stores station-local windows in Neon. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.
+GitHub Actions refreshes worldwide locations and queue membership daily at 11:27 UTC. Scheduled price imports require an authorized source. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.
 
 GET /api/stations?lat=32.814&lng=-96.9489&radius=10 returns nearby stops with one bulk price query. GET /api/pricing?id=45384 returns one station. Both use the same source and age checks. The shared Neon catalog is cached in memory for five minutes per server instance, with a network fallback on cold start if the database catalog is missing or older than seven days. Visitor requests never fetch station prices or write GPS coordinates to the database.
 
-Only Tesla schedules less than 24 hours old qualify. Historical Tesla schedules up to 30 days old appear separately in history. Estimates, demo values, unverified submissions, demand-based tariffs, weekday-specific schedules and per-minute rates are excluded. The browser evaluates the next 1,440 minutes in station time. Check the Tesla app before charging.
+Only Tesla schedules less than 24 hours old qualify. Last-known ranges appear through day seven, then in details alone through day 30. Neither enters rankings. Estimates, demo values, unverified submissions, demand-based tariffs, weekday-specific schedules and per-minute rates are excluded. The browser evaluates the next 1,440 minutes in station time. Check the Tesla app before charging.
 
 ## Operations
 
@@ -39,3 +39,9 @@ Maintainers can supply the optional reviewed JSON input to Daily price scraper i
 Each tuple is Tesla location slug, local start hours starting at midnight, Tesla cents/kWh, and optionally non-member cents/kWh. The chart may begin at 4am. Reorder by local hour. Do not enter congestion fees or demand-dependent prices. Whole-hour schedules use ISO 4217 currency minor units. Set currency on the batch (default USD). For JPY enter whole yen. Never mix currencies or time zones in a batch. Use the original check time, never extend freshness by replaying an old chart. Validate all rows before writing. Each record expires from comparisons after 24 hours.
 
 Run node scripts/world.mjs before the first local scrape. The catalog_only workflow option refreshes international locations without fetching rates. The authorized export supports all matching station IDs worldwide. Location coverage does not imply price coverage. Kilowatt Index is linked as a separate resource and its database is not mirrored.
+
+## Optional worldwide batch worker
+
+The daily catalog job updates price_queue. Run Worldwide price batches with preview checked to validate selection without contacting a feed. Supply GitHub Actions secret TESLA_BATCH_URL only for an authorized HTTPS provider accepting GET with query parameter ids (comma-separated Tesla slugs), returning the documented export format and original timestamps. Optional TESLA_FEED_TOKEN is sent as Bearer. Set repository variable PRICE_BATCHES to enabled only after checking the provider and Neon quota. Remove it to pause. This disables daily bulk import while enabled.
+
+Standard public Linux runner, every five minutes when enabled, up to 33 due IDs per run. Schedules may be delayed or skipped. Attempts age out after 24 hours. Priority uses aggregated station IDs for the nearest eight stops, sampled once per warm server per hour. No visitor identifiers or coordinates are added. Missing records in partial batches wait for the next rotation. Failed batches retry after increasing delays capped at six hours, or a day on 401/403. No old timestamp is extended. The five-minute cadence may keep Neon awake. Check quotas before enabling.

@@ -93,3 +93,7 @@ The planner opens with a loading screen while the controls initialize. Set the s
 ### Standard-range examples
 
 The Standard presets use EV Database estimates for 2026 rear-wheel-drive variants. For [Model 3](https://ev-database.org/car/3740/Tesla-Model-3-RWD) and [Model Y](https://ev-database.org/car/3741/Tesla-Model-Y-RWD), divide 60,000 Wh by the estimated mild-weather highway ranges of 445 km and 355 km respectively. This gives 135 and 169 Wh/km after rounding. These examples vary by market and model year. Use the advanced settings to enter the usable capacity and consumption of your own car.
+
+### Finding a route
+
+Type at least two characters in From, To or an added stop. Tap a suggestion or use the arrow keys and Enter. Escape dismisses suggestions. Selecting all places previews road miles and driving time before charging or detours. You can also type the full route and submit directly. Search moves focus to the charging plan. Suggestions use Photon and route coordinates go to OSRM via FOSSGIS. Recent route storage remains opt-in.

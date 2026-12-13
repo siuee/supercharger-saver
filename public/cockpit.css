@@ -418,3 +418,46 @@
     animation: cruise 1.6s ease-in-out infinite alternate;
   }
 }
+
+#places label:focus-within {
+  z-index: 5;
+}
+.place-options:not([hidden]) {
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: min(260px, 38vh);
+  overflow: auto;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #103b3429;
+  border: 1px solid #bfd7cc;
+  padding: 6px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+.place-options [role="option"] {
+  display: block;
+  padding: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.place-options [role="option"]:is(:hover, [aria-selected="true"]) {
+  background: #e3f6e9;
+}
+#roadMiles:not(:empty) {
+  display: block;
+  background: #eaf7ef;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 650;
+}
+#planTitle {
+  scroll-margin-top: 110px;
+}

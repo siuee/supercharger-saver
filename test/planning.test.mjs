@@ -69,3 +69,22 @@ test("standard RWD presets use rounded highway estimates and preserve the initia
   }
   assert.match(html, /value="75,165" selected>Model 3 Long Range/);
 });
+
+import { buildRouteQuery } from "../public/trip-places.js";
+test("distance preview and search preserve waypoint order, longitude first, and round trips", () => {
+  const points = [
+    { lat: 32.814, lng: -96.9489 },
+    { lat: 31.55, lng: -97.143 },
+    { lat: 30.267, lng: -97.743 },
+  ];
+  const path = "-96.94890,32.81400;-97.14300,31.55000;-97.74300,30.26700";
+  for (const round of [false, true]) {
+    const query = new URLSearchParams(buildRouteQuery(points, round, "member"));
+    assert.equal(
+      query.get("points"),
+      round ? path + ";-96.94890,32.81400" : path,
+    );
+    assert.equal(query.get("type"), "member");
+    assert.equal(points.length, 3);
+  }
+});

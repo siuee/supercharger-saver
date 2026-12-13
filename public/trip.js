@@ -1,3 +1,4 @@
+import { suggest, buildRouteQuery } from "./trip-places.js";
 import { saveControl } from "./favorite-data.js";
 import { centerMarker, enableCards } from "./focus-map.js";
 const markers = new Map();
@@ -81,6 +82,8 @@ function places(names) {
       });
   });
   $("#add").disabled = names.length >= 6;
+  bindPlaces();
+  preview();
 }
 function invalidate() {
   revision++;
@@ -164,13 +167,79 @@ $("#remember").onchange = () => {
   }
 };
 $("#remember").checked = !!$("#recent").children.length;
-async function json(url) {
+async function json(url, retry = false) {
   const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
   const result = await r.json();
+  if (retry && r.status === 429) {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return json(url);
+  }
   if (!r.ok) throw Error(result.error || "Please retry.");
   return result;
 }
 const found = new Map();
+const pending = new Map();
+let previewId = 0;
+function bindPlaces() {
+  inputs().forEach((input, index) => {
+    suggest(input, index, (point) => {
+      found.set(point.name, point);
+      invalidate();
+      preview();
+    });
+    input.addEventListener("input", preview);
+  });
+}
+function routeQuery(points) {
+  return buildRouteQuery(points, $("#round").checked, $("#type").value);
+}
+function loadRoute(query) {
+  if (query === cacheKey && Date.now() - data.loaded < 300000)
+    return Promise.resolve(data);
+  if (!pending.has(query))
+    pending.set(
+      query,
+      json("/api/trip?" + query, true).finally(() => pending.delete(query)),
+    );
+  return pending.get(query);
+}
+function saveRoute(query, result) {
+  if (result === data) return;
+  data = {
+    ...result,
+    pins: query === cacheKey ? data.pins : [],
+    loaded: Date.now(),
+  };
+  cacheKey = query;
+}
+function showMiles() {
+  $("#roadMiles").textContent =
+    miles(data.km) +
+    " by road · " +
+    duration(data.minutes) +
+    " driving before charging stops";
+}
+async function preview() {
+  const id = ++previewId;
+  const points = inputs().map((input) => found.get(input.value.trim()));
+  const output = $("#roadMiles");
+  output.textContent = "";
+  if (points.some((p) => !p)) return;
+  const query = routeQuery(points);
+  output.textContent = "Calculating road distance…";
+  try {
+    const result = await loadRoute(query);
+    if (id !== previewId) return;
+    saveRoute(query, result);
+    showMiles();
+  } catch {
+    if (id === previewId)
+      output.textContent = "Distance unavailable. Search to retry.";
+  }
+}
+bindPlaces();
+$("#round").addEventListener("change", preview);
+$("#type").addEventListener("change", preview);
 $("#quick").oninput = () => {
   inputs().forEach((el) => (el.required = !$("#quick").value.trim()));
 };
@@ -182,6 +251,8 @@ $("#trip").onsubmit = async (e) => {
     if ($("#quick").value) return;
   }
   invalidate();
+  ++previewId;
+  $("#roadMiles").textContent = "";
   const version = revision;
   const names = inputs().map((i) => i.value.trim());
   if (names.includes(""))
@@ -205,28 +276,18 @@ $("#trip").onsubmit = async (e) => {
       }
       const p = found.get(name);
       labels.push(p.name);
-      points.push(p.lng.toFixed(5) + "," + p.lat.toFixed(5));
+      points.push(p);
     }
-    if ($("#round").checked) {
-      points.push(points[0]);
-      labels.push(labels[0]);
-    }
-    const query = new URLSearchParams({
-      points: points.join(";"),
-      type: $("#type").value,
-    }).toString();
+    if ($("#round").checked) labels.push(labels[0]);
+    const query = routeQuery(points);
     status("Routing and checking Supercharger schedules…", true);
-    if (query !== cacheKey || Date.now() - data.loaded > 300000) {
-      const result = await json("/api/trip?" + query);
-      if (version !== revision) return;
-      result.pins = query === cacheKey ? data.pins : [];
-      data = result;
-      cacheKey = query;
-      data.loaded = Date.now();
-    }
+    const result = await loadRoute(query);
+    if (version !== revision) return;
+    saveRoute(query, result);
+    showMiles();
     data.labels = labels;
     if ($("#remember").checked) recent(names);
-    optimize();
+    optimize(true);
   } catch (error) {
     if (version === revision)
       status(error.message + " Check your locations and retry.");
@@ -239,7 +300,7 @@ function toggle(key) {
   else data.pins.push(key);
   optimize();
 }
-function optimize() {
+function optimize(reveal = false) {
   worker?.terminate();
   status("Comparing stops and departure times…", true);
   options = {
@@ -282,6 +343,16 @@ function optimize() {
       message.wider,
       message.alternative,
     );
+    if (reveal) {
+      const title = $("#planTitle");
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
     status(
       lastPlan
         ? "Checking the next 24 departure hours…"
@@ -347,7 +418,12 @@ function display(plan, mixed, wider, alternative) {
     );
   if (wider)
     make("p", "Expanded to 35 km to connect sparse stations.", summary);
-  if (!plan) make("strong", "No feasible plan with these settings", summary);
+  if (!plan)
+    make(
+      "strong",
+      miles(data.km) + " by road · No feasible plan with these settings",
+      summary,
+    );
   else {
     const { time, extra, energy, stops: visits, departure } = plan;
     make(

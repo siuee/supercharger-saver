@@ -119,12 +119,9 @@
 <link rel="stylesheet" href="/saver.css">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-</head>
+<link rel="stylesheet" href="/navigation.css"></head>
 <body class="pending">
-<header>
- <a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a>
- <nav><a href="/world.html" aria-label="Browse worldwide Supercharger prices">Worldwide ↗</a><button id="about">How it works</button></nav>
-</header>
+<header class="site-header"><a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a><nav aria-label="Main"><a href="/" aria-current="page">Nearby</a><a href="/world.html">Worldwide</a><a href="/trip.html">Trip planner</a></nav></header>
 <main>
  <section class="hero">
   <h1>Find cheaper Tesla<br>Supercharging.</h1>
@@ -209,7 +206,7 @@
     </aside>
   </div>
 
-  <section class="sources"><button id="scoutHelp">How prices refresh ↗</button><p id="syncStatus" role="status"></p><button id="aboutMobile">How to compare rates ↗</button></section>
+  <section class="sources"><button id="about">How it works</button><button id="scoutHelp">How prices refresh ↗</button><p id="syncStatus" role="status"></p><button id="aboutMobile">How to compare rates ↗</button></section>
   <p><a href="/superchargers">Browse Superchargers by country and city →</a></p>
   <section class="seo"><h2>Plan your charging stop</h2>
    <a class="trip-link" href="/trip.html">Long-distance charging estimate →</a>
@@ -243,7 +240,7 @@
 
   <footer>
     <span>Supercharger Saver · An independent tool. Not affiliated with Tesla.</span>
-    <span><a href="https://www.tesla.com/findus" target="_blank" rel="noopener noreferrer">Tesla Find Us</a> · <button id="dataInfo">Data & privacy</button></span>
+    <span><a href="https://www.tesla.com/findus" target="_blank" rel="noopener noreferrer">Verify prices on Tesla ↗</a> · <button id="dataInfo">Data & privacy</button></span>
   </footer>
 </main>
 

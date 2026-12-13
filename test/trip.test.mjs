@@ -114,3 +114,46 @@ test("least time can skip slower charging", () => {
     "210",
   );
 });
+
+test("slow first road segment changes the arrival tariff", () => {
+  const leg = {
+    distance: 400000,
+    duration: 14400,
+    annotation: { duration: [9000, 5400], distance: [200000, 200000] },
+    steps: [
+      {
+        distance: 400000,
+        duration: 14400,
+        geometry: {
+          coordinates: [
+            [0, 0],
+            [2, 0],
+            [4, 0],
+          ],
+        },
+      },
+    ],
+  };
+  const result = corridor([leg], [{ id: "mid", lat: 0, lng: 2 }], 15);
+  assert.equal(result.stops[0].minutes, 150);
+  const middle = { ...site(200, 0.1), ...result.stops[0] };
+  middle.book.schedule = [
+    { from: "00:00", to: "02:30", rate: 0.1 },
+    { from: "02:30", to: "24:00", rate: 0.4 },
+  ];
+  assert.equal(plan(result, [middle], opts, 0).stops[0].rate, 0.4);
+});
+test("minimum top-up skips tiny sessions but respects a forced charger", () => {
+  const short = { km: 285, minutes: 180 },
+    mid = site(200, 0.25);
+  assert.equal(plan(short, [mid], opts, 0).stops[0].add, 1);
+  assert.equal(
+    plan(short, [mid], { ...opts, minCharge: 10 }, 0).stops[0].add,
+    8,
+  );
+  assert.equal(
+    plan(short, [mid], { ...opts, minCharge: 10, pins: [mid.key] }, 0).stops[0]
+      .add,
+    1,
+  );
+});

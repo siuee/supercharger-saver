@@ -16,7 +16,16 @@ self.onmessage = ({ data: { data, options, departure } }) => {
     options.width = 35;
     ({ run, result } = calculate());
   }
-  postMessage({ plan: result, wider, mixed });
+  const alternative =
+    result && !mixed && !options.fast && result.stops.length
+      ? plan(
+          data,
+          candidates(data, options),
+          { ...options, fast: true },
+          departure,
+        )
+      : null;
+  postMessage({ plan: result, wider, mixed, alternative });
   const hours = [];
   if (result?.stops.length && !mixed) {
     for (let i = 0; i < 24; i++) {

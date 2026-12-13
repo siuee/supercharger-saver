@@ -112,7 +112,7 @@ async function loadAlternatives(page=1){
   if(!rows.length){panel.textContent='No matching public fast chargers. Try a larger radius or Any speed.';return;}
   replaceNetworks(rows);
   panel.innerHTML='<p class="small">'+((page-1)*5+1)+'–'+((page-1)*5+rows.length)+' of '+result.total+' · straight-line distance</p>'+
-   otherRows.map(s=>'<article><h3><button type="button" class="locate-card" data-marker="'+esc(s.id)+'" aria-label="Show '+esc(s.network)+' at '+esc(s.address||s.name)+' on map">EV '+s.number+' · '+esc(s.network)+' · '+s.miles.toFixed(1)+' mi</button></h3><div class="small">'+esc(s.address||s.name)+'</div>'+
+   otherRows.map(s=>'<article><h3><button type="button" class="locate-card" data-marker="'+esc(s.id)+'" aria-label="Show '+esc(s.network)+' at '+esc(s.address||s.name)+' on map">EV'+s.number+' · '+esc(s.network)+' · '+s.miles.toFixed(1)+' mi</button></h3><div class="small">'+esc(s.address||s.name)+'</div>'+
     '<p>'+esc(s.plugs.join(' / ')||'Check connector')+(s.power?' · '+Number(s.power)+' kW':'')+'</p>'+
     '<div class="small">'+otherRate(s)+'</div><div class="station-actions">'+saveControl(s)+'<a href="https://www.google.com/maps/dir/?api=1&amp;destination='+Number(s.lat)+','+Number(s.lng)+'" target="_blank" rel="noreferrer">Google Maps directions ↗</a></div></article>').join('');
   if(result.total>5){
@@ -283,20 +283,22 @@ function drawOverview(rows){
       .bindTooltip(esc(s.name)+'<br>'+esc(title.slice(s.name.length+3))+(kind==='none'?'':' / kWh')+checked).on('click',()=>details(s.id)).addTo(pins);markers.set(String(s.id),marker);
   }
   for(const s of otherRows){
-    const label='EV '+s.number;
+    const label='EV'+s.number;
     const title=label+' · '+s.network+' · '+(s.address||s.name);
-    const marker=L.marker(s,{title,alt:title,zIndexOffset:selectedId===s.id?10000:0,
+    const marker=L.marker(s,{zIndexOffset:selectedId===s.id?10000:0,
       icon:L.divIcon({className:'pin network'+(selectedId===s.id?' picked':''),html:label,iconSize:[46,23]})})
-      .bindTooltip(esc(label+' · '+s.network)+'<br>'+esc(s.address||s.name)+'<br>'+otherRate(s),{className:'network-tip',direction:'top'})
       .on('click',()=>focusStop(s.id)).addTo(pins);
+    marker.getElement().setAttribute('aria-label',title);
     markers.set(s.id,marker);
   }
   if(favoriteCenter&&!markers.has(favoriteCenter.id)){
     const s=favoriteCenter;
     const title='Saved · '+s.name;
-    const marker=L.marker(s,{title,alt:title,icon:L.divIcon({className:'pin network'+(selectedId===s.id?' picked':''),html:'★ Saved',iconSize:[64,23]})})
-      .bindTooltip(esc(title)+'<br>'+esc(s.address),{className:'network-tip'})
+    const network=s.id.startsWith('network:');
+    const marker=L.marker(s,{icon:L.divIcon({className:'pin network'+(selectedId===s.id?' picked':''),html:network?'EV'+(otherRows.length+1):'★ Saved',iconSize:[network?46:64,23]})})
       .on('click',()=>focusStop(s.id)).addTo(pins);
+    if(!network)marker.bindTooltip(esc(title)+'<br>'+esc(s.address),{className:'network-tip'});
+    marker.getElement().setAttribute('aria-label',title);
     markers.set(s.id,marker);
   }
   positionPins();
@@ -338,7 +340,7 @@ if(window.ResizeObserver)new ResizeObserver(([entry])=>{
 $('#mapMode').onclick=()=>{selectedId='';document.querySelector('#cards .selected,#alternatives .selected')?.classList.remove('selected');boundsKey='';drawMap(ranked());};
 function drawMap(a){
   const rows=a.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng));
-  $('#mapKey').textContent=rows.length+(otherRows.length?' Tesla · EV 1–'+otherRows.length+' other networks':' stops')+' · '+(isLow()?'24h low':'Now')+' / kWh · Green: recent · Orange: saved';
+  $('#mapKey').textContent=rows.length+(otherRows.length?' Tesla · EV1–EV'+otherRows.length+' other networks':' stops')+' · '+(isLow()?'24h low':'Now')+' / kWh · Green: recent · Orange: saved';
   drawOverview(rows);
   if(initialId&&(favoriteCenter?.id===initialId||rows.some(s=>String(s.id)===initialId))){
     const id=initialId;initialId=null;requestAnimationFrame(()=>focusStop(id));

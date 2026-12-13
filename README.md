@@ -29,3 +29,11 @@ For an export you have permission to use, configure GitHub Actions secrets TESLA
 Use actual Tesla charger details, including the original observation time and complete effectivePricebooks (see test/tesla-fixture.json). Each slug must be unique and match the catalog. The example has no usable rates. Only stations in both the export and catalog are processed. Invalid or expired records are skipped. When configured the export replaces individual price requests. A failed download never triggers a second collection path. Run Daily price scraper manually after configuring it and check /api/status.
 
 Both price routes share a 60-second cache per running server instance, including negative results. Each instance keeps up to 5,000 stations. Source age is checked again on each request. Neon remains shared across instances.
+
+## Operator-reviewed Tesla charts
+
+Maintainers can supply the optional reviewed JSON input to Daily price scraper instead of a network refresh. Use only independently checked Tesla Find Us schedules. This input is visible in Actions. Never include secrets. Requires an existing station_catalog in Neon.
+
+    {"observedAt":"2026-12-13T00:06:00Z","zone":"America/Chicago","stations":[["example",[0,8,20],[19,40,36],[26,56,50]]]}
+
+Each tuple is Tesla location slug, local start hours starting at midnight, Tesla cents/kWh, and optionally non-member cents/kWh. The chart may begin at 4am. Reorder by local hour. Do not enter congestion fees or demand-dependent prices. Only whole-hour USD schedules are supported. Use the original check time, never extend freshness by replaying an old chart. Validate all rows before writing. Each record expires from comparisons after 24 hours.

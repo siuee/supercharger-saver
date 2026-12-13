@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '27 11 * * *'
   workflow_dispatch:
+    inputs:
+      reviewed:
+        description: 'Optional operator-reviewed Tesla chart JSON. Leave blank for regular refresh.'
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -19,7 +24,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node scripts/reviewed.mjs
+        if: inputs.reviewed != ''
+        env:
+          REVIEWED_BATCH: ${{ inputs.reviewed }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - run: npm run scrape
+        if: inputs.reviewed == ''
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           TESLA_FEED_URL: ${{ secrets.TESLA_FEED_URL }}

@@ -17,3 +17,6 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/seo-check.mjs --live
+      - run: node scripts/search-console.mjs
+        env:
+          SEARCH_CONSOLE_READER: ${{ secrets.SEARCH_CONSOLE_READER }}

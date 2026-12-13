@@ -55,3 +55,9 @@ Standard public Linux runner, every five minutes when enabled, up to 33 due IDs 
 The Import worldwide Price API workflow runs daily at 12:13 UTC or by manual dispatch. scripts/price-api.mjs reads all pages of https://tesla-supercharger-price-api.vercel.app/stations with full=true. Kilowatt Index supplies the figures. Source links on cards identify individual stations. Confirm reuse rights before redistribution.
 
 The importer uses station last_checked, never the API build date, and rejects incomplete snapshots. Neon sync_state holds price-api:<id>, price-api-extra and price-api-report. Only the display schedule is normalized. Dynamic or day-dependent rates are reference ranges only. Location conflicts use the API's coordinates and metadata. The directory endpoint uses offset in multiples of 500 and returns total. Importing does not refresh the upstream API's static stations.json. Its owner must update and deploy that snapshot separately.
+
+## SEO monitoring
+
+The production SEO workflow checks live HTML, canonical URLs, robots, sitemap entries and structured data daily at 13:43 UTC. To enable its optional Google report, enable Search Console API on a dedicated Google Cloud project, give the service account read access to the URL-prefix property https://supercharger-saver.vercel.app/ and store its JSON as the repository Actions secret SEARCH_CONSOLE_READER. Use a restricted account with no other permissions. Never commit the key. The workflow uses only the read-only scope. View the report in the Actions job summary.
+
+The Other fast chargers workflow refreshes a separate public DC index at 10:37 UTC. It accepts unrestricted public listings only and excludes Tesla networks, old free promotions and ambiguous price estimates from Tesla recommendations. Source data is attributed in the nearby panel. The last successful snapshot is retained if the upstream API is unavailable.

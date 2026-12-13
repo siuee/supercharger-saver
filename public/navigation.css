@@ -260,3 +260,33 @@ article h3 button.locate-card::after {
     flex: 1 1 auto;
   }
 }
+
+.station-actions,.saved-head,#saved-stations .link-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.station-actions{justify-content:flex-end}
+.saved-head{justify-content:space-between}
+.site-header .saved-stations,station-save button,#saved-stations button,#saved-stations a{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-height:44px;border:1px solid #bdd4c9;background:white;color:#08644f;
+ border-radius:11px;padding:9px 12px;font:650 14px/1.35 system-ui,sans-serif;
+ white-space:nowrap;text-decoration:none;cursor:pointer
+}
+.site-header .saved-stations{background:#e6efe9;border-color:transparent}
+station-save button[aria-pressed=true]{background:#fff5d7;border-color:#d9b657;color:#694607}
+.site-header nav{margin-left:auto}
+#saved-stations{box-sizing:border-box;border:0;border-radius:18px;max-width:94vw;width:520px;max-height:85dvh;overflow:auto;padding:20px;color:#123b32;background:white;font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;margin:auto}
+#saved-stations[open]{display:block}
+#saved-stations::backdrop{background:#092d2580}
+#saved-stations h2,#saved-stations h3{margin:0}
+#saved-stations h2{font-size:22px}
+#saved-stations section{padding:14px 0 0;background:white;border-radius:0;border-top:1px solid #d9e4de}
+#saved-stations p{margin:8px 0 16px;color:#526961}
+.save-status:not(:empty){position:fixed;z-index:5000;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 16px;border-radius:14px;background:#123b32;color:white;font:600 14px/1.4 system-ui,sans-serif;pointer-events:none}
+@media(max-width:780px){
+ .site-header nav{order:3;width:100%;margin:0}
+ .site-header .saved-stations{padding-inline:8px;font-size:13px}
+ .cardbottom .station-actions{grid-column:1/-1;justify-content:flex-start}
+ .cardbottom .station-actions>*{flex:1}
+ .cardbottom .station-actions button{width:100%}
+ .cardbottom .window{grid-column:1/-1}
+}
+@media(max-width:380px){.site-header .logo{font-size:15px}.site-header .logo svg{width:24px}.site-header .saved-stations{padding-inline:6px}}

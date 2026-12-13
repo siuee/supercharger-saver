@@ -1,3 +1,4 @@
+import {saveControl} from './favorite-data.js';
 import { centerMarker, enableCards } from "./focus-map.js";
 const markers = new Map();
 import { teslaMapUrl } from "./logic.js";
@@ -436,6 +437,7 @@ function display(plan, mixed, wider, alternative) {
         );
       const actions = make("div", "", card);
       actions.className = "link-row";
+      actions.insertAdjacentHTML("beforeend",saveControl(site));
       const a = make("a", "Station details", actions);
       a.href = "/station/" + encodeURIComponent(site.id);
       const link = make("a", "Google Maps directions ↗", actions);

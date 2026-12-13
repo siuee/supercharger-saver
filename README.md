@@ -2,26 +2,13 @@
 
 Compare Tesla Find Us per-kWh schedules near a location now and over the next 24 hours. No localhost / Tampermonkey dependency for visitors.
 
-[Find a charger](https://supercharger-saver.vercel.app/) · [Compare membership costs](https://supercharger-saver.vercel.app/guides/membership.html) · [Estimate a Model Y session](https://supercharger-saver.vercel.app/guides/model-y.html) · [Home vs public](https://supercharger-saver.vercel.app/guides/home-vs-public.html)
-
-## Plan a charge
-
-Search by city, postal code, coordinates or optional GPS. Enter kWh directly or estimate it from usable capacity and battery percentages. Vehicle capacities are examples. Filters control the radius, power, rate category, freshness, units and clock.
-
-- Cheapest now compares current rates. Cheapest later compares the minimum over 24 hours, including now. Earliest cheap window compares when each station reaches its own low.
-- Nearest uses straight-line distance. Best overall value adds one-way driving energy to the planned charge at the estimated arrival rate, then breaks ties by combined travel and charging time. Currency groups stay separate.
-- By default, estimated miles equal straight-line miles times 1.25. Adjust speed, consumption and power under Costs, or enter a specific distance and travel time from a navigation app in Price schedule. There is no live traffic or routing feed. A single starting price is used even if a session crosses a rate change. Check taxes, fees, access and billing in the network app.
-- Map labels with a tilde are saved prices. Select a cluster to zoom. The station list works without map tiles.
-- Favorites, manual sessions, trip stops and alert thresholds use local browser storage. Last search including GPS and settings require opt-in. Alerts only update while viewing matching results. Calendar downloads are one-time reminders. Savings compare logged costs with the alternative rate entered for each session. Browser storage is local to this device and can be cleared.
-- The dashboard uses self-hosted Inter under its [font license](public/inter-license.txt).
-
 ## Data flow
 
 GitHub Actions refreshes worldwide locations and queue membership daily at 11:27 UTC. Scheduled price imports require an authorized source. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.
 
 GET /api/stations?lat=32.814&lng=-96.9489&radius=10 returns nearby stops with one bulk price query. GET /api/pricing?id=45384 returns one station. Both use the same source and age checks. The shared Neon catalog is cached in memory for five minutes per server instance, with a network fallback on cold start if the database catalog is missing or older than seven days. Visitor requests never fetch station prices or write GPS coordinates to the database.
 
-Only Tesla schedules less than 24 hours old qualify. Last-known observations show through day seven, followed by historical observations under 30 days. Users can explicitly include saved schedules in price sorting. Only recent schedules qualify for recommendations. Estimates, demo values, unverified submissions, demand-based tariffs, weekday-specific schedules and per-minute rates are excluded. The browser evaluates the next 1,440 minutes in station time. Check the Tesla app before charging.
+Only Tesla schedules less than 24 hours old qualify. Last-known ranges appear through day seven, then in details alone through day 30. Neither enters rankings. Estimates, demo values, unverified submissions, demand-based tariffs, weekday-specific schedules and per-minute rates are excluded. The browser evaluates the next 1,440 minutes in station time. Check the Tesla app before charging.
 
 ## Operations
 

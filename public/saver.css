@@ -184,3 +184,8 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 .place article details{border:0}.place article summary{color:var(--brand)}
 
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;line-height:1.6;font-size:13px;color:#536b61}
+
+.guide{max-width:780px}.guide p{font-size:16px}.calc{padding:16px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.calc h2:first-child{margin-top:0}.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}
+.inputs label{font-size:14px;font-weight:600}.inputs input,.inputs select{display:block;width:100%;border:1px solid #bdd1c6;border-radius:10px;padding:10px;height:46px;margin-top:5px}
+#cost{background:#123b32;color:#cbfa73;padding:14px;border-radius:12px;font-weight:650}

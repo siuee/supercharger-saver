@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tesla Supercharger cost calculator | Supercharger Saver</title>
+<meta name="description" content="Estimate the energy cost of a Supercharger stop and compare two prices per kWh in your currency."><link rel="canonical" href="https://supercharger-saver.vercel.app/guides/charging-cost.html">
+<meta property="og:title" content="Tesla Supercharger cost calculator"><meta property="og:description" content="Estimate the energy cost of a Supercharger stop and compare two prices per kWh in your currency.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://supercharger-saver.vercel.app/guides/charging-cost.html">
+<meta property="og:image" content="https://supercharger-saver.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Tesla Supercharger cost calculator", "description": "Estimate the energy cost of a Supercharger stop and compare two prices per kWh in your currency.", "url": "https://supercharger-saver.vercel.app/guides/charging-cost.html"}</script>
+<link rel="stylesheet" href="/saver.css"><link rel="icon" href="/icon.svg"></head>
+<body><header><a class="logo" href="/">Supercharger Saver</a><nav><a href="/world.html">Search prices</a></nav></header>
+<main class="place guide"><h1>Tesla Supercharger cost calculator</h1><p>Estimate the energy cost of a Supercharger stop and compare two prices per kWh in your currency.</p>
+
+<section class="calc">
+<h2>How much energy do you need?</h2>
+<p>Use the energy estimate from your car, or calculate the change in stored energy using your usable battery capacity. The starting numbers are examples.</p>
+<div class="inputs">
+<label>Usable capacity (kWh)<input id="capacity" type="number" inputmode="decimal" min="1" max="500" step="any" value="75" required></label>
+<label>Start (%)<input id="start" type="number" inputmode="decimal" min="0" max="100" step="any" value="20" required></label>
+<label>Target (%)<input id="target" type="number" inputmode="decimal" min="0" max="100" step="any" value="80" required></label>
+</div>
+<p id="estimate" aria-live="polite"></p><button class="secondary" id="apply">Use this energy estimate</button>
+<h2>Compare two charging rates</h2>
+<p>Enter both prices in the same currency. For example, enter 0.17 for 17 US cents.</p>
+<div class="inputs">
+<label>Energy (kWh)<input type="number" inputmode="decimal" required id="amount" min="0.01" max="500" value="45" step="any"></label>
+<label>Rate A per kWh<input id="a" required type="number" inputmode="decimal" min="0" max="1000000" step="any" value="0.17"></label>
+<label>Rate B per kWh<input id="b" required type="number" inputmode="decimal" min="0" max="1000000" step="any" value="0.16"></label>
+<label>Currency<select id="currency"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>INR</option><option>JPY</option></select></label>
+</div><p id="cost" role="status"></p>
+<noscript>Multiply the energy in kWh by the rate per kWh. The interactive calculator requires JavaScript.</noscript>
+</section>
+<h2>What would a one-cent difference save?</h2>
+<p>For a usable capacity of 75 kWh, going from 20% to 80% adds 75 × 0.60 = 45 kWh. At $0.17 per kWh the energy costs $7.65. At $0.16 it costs $7.20, a difference of $0.45. An extra drive can easily outweigh that saving.</p>
+<p>These estimates assume one rate for the session. Actual billed energy may differ from energy stored. Charging losses, taxes, additional fees and travel are excluded. Check the price in your car or Tesla app before you plug in.</p>
+<a href="/guides/cheapest-time.html">How to choose a charging window →</a>
+
+<footer><a href="/">Compare near me</a><a href="/superchargers">Browse by city</a></footer></main>
+<script type="module" src="/calculator.js"></script></body></html>

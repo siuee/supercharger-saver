@@ -1,13 +1,13 @@
-import {minuteAt,rateAt,distance,evaluate,compareEarliest,teslaMapUrl,ageLabel} from '/logic.js';
+import {distance,evaluate,compareStops,teslaMapUrl,ageLabel} from '/logic.js';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let area='Irving, TX';
 let center={lat:32.814,lng:-96.9489},stations=[],sort='now',limit=100,request=0,checking=0,checked=0,priceTotal=0;
 const money=(n,c='USD')=>n==null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:c,minimumFractionDigits:2,maximumFractionDigits:4}).format(n);
 const currentType=()=>$('#rateType').value;
 const zoneTime=(d,z)=>new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',minute:'2-digit',timeZoneName:'short',month:'short',day:'numeric'}).format(d);
-function price(s){
+function price(s,now){
  const book=s.prices?.[currentType()];
- return book&&ageLabel(book.updated)==='recent'?book:null;
+ return book&&!book.reference&&ageLabel(book.updated,now.getTime())==='recent'?book:null;
 }
 function freshnessLabel(s,p){
  return (p.via==='price-api'?'Kilowatt Index · ':p.via==='niek'?'Niek · ':'')+'Checked '+new Date(p.updated).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -16,6 +16,7 @@ function cardRate(s){
  const later=sort==='later'||sort==='earliest';
  const b=s.p||s.history?.[currentType()]||s.prices?.[currentType()];
  if(!b)return '<strong>—</strong><span>Price unavailable</span>';
+ if(s.saved)return '<strong>~'+money(later?s.saved.low:s.saved.current,b.currency)+'</strong><span>Saved '+(later?'low':'for this hour')+' / kWh</span>';
  if(s.e)return '<strong>'+money(later?s.e.low:s.e.current,b.currency)+'</strong><span>'+esc(b.currency)+' / kWh</span>';
  const low=Math.min(...(b.range||b.schedule.map(w=>w.rate)));
  const label=b.reference?'Reference low':ageLabel(b.updated)==='last-known'?'Last known low':'Historical low';
@@ -27,14 +28,14 @@ function lastKnown(s){
  const rates=book.range||book.schedule.map(w=>w.rate);
  const lo=Math.min(...rates),hi=Math.max(...rates);
  return '<b>'+esc(book.reference||(ageLabel(book.updated)==='last-known'?'Last known':'Historical'))+' · '+money(lo,book.currency)+(lo===hi?'':' – '+money(hi,book.currency))+'/kWh</b><br>'+
-  '<span class="meta">'+esc(freshnessLabel(s,book))+' · Excluded from rankings</span><br>';
+  '<span class="meta">'+esc(freshnessLabel(s,book))+' · For reference</span><br>';
 }
 function historyFor(s){
  const book=s.history?.[currentType()]||s.prices?.[currentType()];
  if(!book||(!book.reference&&ageLabel(book.updated)==='recent'))return '';
  if(book.reference)return lastKnown(s);
  const rows=book.schedule.map(w=>'<li>'+esc(w.from)+' – '+esc(w.to)+' · '+money(w.rate,book.currency)+'/kWh</li>').join('');
- return '<p>'+(ageLabel(book.updated)==='last-known'?'Last known · excluded from rankings':'Historical only')+' · '+esc(freshnessLabel(s,book))+' · '+esc(book.zone)+'</p><ul>'+rows+'</ul>';
+ return '<p>'+(ageLabel(book.updated)==='last-known'?'Last known · for reference':'Historical only')+' · '+esc(freshnessLabel(s,book))+' · '+esc(book.zone)+'</p><ul>'+rows+'</ul>';
 }
 function comparison(priced){
  if(!priced.length)return '<div class="hint">No recent schedules here. Saved prices are for reference only. Confirm the rate in Tesla before charging.</div>';
@@ -45,13 +46,39 @@ function comparison(priced){
  const tile=(title,s,amount,when)=>'<div class="deal"><b>'+title+'</b><strong>'+money(amount,s.p.currency)+'<small> / kWh</small></strong><span>'+esc(s.name)+' · '+esc(when)+'</span></div>';
  return tile('Cheapest now',now,now.e.current,now.d.toFixed(1)+' mi')+
   tile('Lowest in 24h',later,later.e.low,when)+
-  '<div class="hint">Comparing '+priced.length+' recent schedules in station local time. Saved rates are excluded.</div>';
+  '<div class="hint">Comparing '+priced.length+' recent schedules in station local time. Saved rates never set these highlights.</div>';
 }
 const evaluationCache=new Map();
-function cachedEvaluation(p){if(!p)return null;const key=JSON.stringify(p)+Math.floor(Date.now()/60000);if(!evaluationCache.has(key)){if(evaluationCache.size>500)evaluationCache.clear();evaluationCache.set(key,evaluate(p));}return evaluationCache.get(key);}
-function ranked(){let a=stations.filter(s=>!Number($('#power').value)||s.power>=Number($('#power').value)).map(s=>{const p=price(s);return{...s,p,e:cachedEvaluation(p),d:distance(center,s)}});return a.sort((a,b)=>{if(sort==='distance')return a.d-b.d;if(sort==='earliest')return compareEarliest(a,b);const x=sort==='now'?'current':'low';if(a.e&&b.e&&a.p.currency!==b.p.currency)return a.p.currency.localeCompare(b.p.currency);const av=a.e?.[x],bv=b.e?.[x];return(av??Infinity)-(bv??Infinity)||a.d-b.d;});}
-function render(){const a=ranked(),priced=a.filter(x=>x.e),best=sort==='distance'||new Set(priced.map(s=>s.p.currency)).size>1?null:priced[0];$('#count').textContent=a.length+' stops · '+priced.length+' recent · '+a.filter(s=>!s.e&&lastKnown(s)).length+' saved';$('#heading').textContent='Near '+area;$('#notice').innerHTML=a.length?comparison(priced):'';
-$('#cards').innerHTML=a.length?a.slice(0,limit).map((s,i)=>{return `<article class="card ${best?.id===s.id?'best':''}">${best?.id===s.id?'<span class="badge">'+(sort==='earliest'?'Earliest lowest-rate start':sort==='later'?'Lowest published window':'Lowest reported rate')+'</span>':''}<div class="cardtop"><div class="charger" aria-hidden="true">ϟ</div><div class="cardtitle"><h3>${esc(s.name)}</h3><div class="meta">${esc(s.address||s.country)}<br>${s.d.toFixed(1)} mi away · ${s.power?'Up to '+s.power+' kW':'Power unknown'} · ${s.stalls?s.stalls+' stalls':'Stalls unknown'}</div></div><div class="rate">${cardRate(s)}</div></div><div class="cardbottom"><div class="window">${s.e?`◷ <b>${(sort==='later'||sort==='earliest')?'Best start: ':'Lowest: '+money(s.e.low,s.p.currency)+' · '}</b>${s.e.low===s.e.current?(sort==='earliest'?'Go now · at its lowest rate':'Available now'):esc(zoneTime(s.e.start,s.p.zone))}<br><span class="meta ${s.p.manual?'tag':''}">${esc(s.p.source)} · ${esc(freshnessLabel(s,s.p)||'Update time unknown')}</span>`:`${lastKnown(s)}<a href="${esc(teslaMapUrl(s.teslaId||s.id))}" target="_blank" rel="noopener noreferrer">Check pricing on Tesla ↗</a>`}</div><button class="detail-btn" data-id="${esc(s.id)}">${s.e?'Details':'Details'} →</button></div></article>`;}).join(''):'<div class="empty"><h3>No stations in this search</h3>Try a larger radius or a lower speed filter. This catalog may not include every station.</div>';
+function cachedEvaluation(book,now){
+ if(!book?.schedule?.length||book.reference)return null;
+ const key=JSON.stringify(book)+'|'+Math.floor(now.getTime()/60000);
+ if(!evaluationCache.has(key)){
+  if(evaluationCache.size>500)evaluationCache.clear();
+  evaluationCache.set(key,evaluate(book,now));
+ }
+ return evaluationCache.get(key);
+}
+const isLow=()=>sort==='later'||sort==='earliest';
+function ranked(){
+ const now=new Date(), power=Number($('#power').value), include=$('#includeSaved').checked;
+ return stations.filter(s=>!power||s.power>=power).map(s=>{
+  const p=price(s,now),book=p||s.history?.[currentType()]||s.prices?.[currentType()];
+  const schedule=cachedEvaluation(book,now);
+  return {...s,p,book,e:p?schedule:null,saved:p?null:schedule,d:distance(center,s)};
+ }).sort((a,b)=>compareStops(a,b,sort,include));
+}
+function savedChoice(rows){
+ const saved=rows.filter(s=>s.saved);
+ $('.savedChoice').hidden=!saved.length||sort==='distance';
+ if(!saved.length)return;
+ const first=saved[0],amount=isLow()?first.saved.low:first.saved.current;
+ const joined=$('#includeSaved').checked;
+ const prompt=joined?'Comparing saved and recent schedules':'Compare saved schedules with recent rates';
+ $('#savedHint').innerHTML='<b>'+prompt+'</b>'+esc(first.name)+' · '+money(amount,first.book.currency)+'/kWh · '+esc(freshnessLabel(first,first.book))+'. Verify in Tesla.';
+}
+$('#includeSaved').onchange=()=>{limit=15;render();};
+function render(){const a=ranked();savedChoice(a);const priced=a.filter(x=>x.e),best=sort==='distance'||new Set(priced.map(s=>s.p.currency)).size>1?null:priced[0];$('#count').textContent=a.length+' stops · '+priced.length+' recent · '+a.filter(s=>!s.e&&lastKnown(s)).length+' saved';$('#heading').textContent='Near '+area;$('#notice').innerHTML=a.length?comparison(priced):'';
+$('#cards').innerHTML=a.length?a.slice(0,limit).map((s,i)=>{return `<article class="card ${best?.id===s.id?'best':''}">${best?.id===s.id?'<span class="badge">'+(sort==='earliest'?'Earliest recent low':sort==='later'?'Lowest recent 24h rate':'Lowest recent rate')+'</span>':''}<div class="cardtop"><div class="charger" aria-hidden="true">ϟ</div><div class="cardtitle"><h3>${esc(s.name)}</h3><div class="meta">${esc(s.address||s.country)}<br>${s.d.toFixed(1)} mi away · ${s.power?'Up to '+s.power+' kW':'Power unknown'} · ${s.stalls?s.stalls+' stalls':'Stalls unknown'}</div></div><div class="rate ${s.saved?'saved':''}">${cardRate(s)}</div></div><div class="cardbottom"><div class="window">${s.e?`◷ <b>${(sort==='later'||sort==='earliest')?'Best start: ':'Lowest: '+money(s.e.low,s.p.currency)+' · '}</b>${s.e.low===s.e.current?(sort==='earliest'?'Go now · at its lowest rate':'Available now'):esc(zoneTime(s.e.start,s.p.zone))}<br><span class="meta ${s.p.manual?'tag':''}">${esc(s.p.source)} · ${esc(freshnessLabel(s,s.p)||'Update time unknown')}</span>`:`${s.saved&&isLow()?'<b>Saved low · '+(s.saved.current===s.saved.low?'this hour':esc(zoneTime(s.saved.start,s.book.zone)))+'</b><br>':''}${lastKnown(s)}<a href="${esc(teslaMapUrl(s.teslaId||s.id))}" target="_blank" rel="noopener noreferrer">Check pricing on Tesla ↗</a>`}</div><button class="detail-btn" data-id="${esc(s.id)}">${s.e?'Details':'Details'} →</button></div></article>`;}).join(''):'<div class="empty"><h3>No stations in this search</h3>Try a larger radius or a lower speed filter. This catalog may not include every station.</div>';
 $('#sortHelp').hidden=sort!=='earliest';$('#more').hidden=a.length<=limit;document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>details(b.dataset.id));const e=Number($('#energy').value)||40;if(sort==='earliest'&&best){$('#insightTitle').textContent=best.e.low===best.e.current?'Go now at its lowest rate.':'Your earliest low-price stop.';$('#insightText').textContent=best.name+' · '+money(best.e.low,best.p.currency)+'/kWh · '+(best.e.low===best.e.current?'available now':zoneTime(best.e.start,best.p.zone))+'. Ranked by earliest minimum-rate start, then price and distance. Check the window before driving; travel time is not included.';}else if(best&&best.e.current>best.e.low){$('#insightTitle').textContent='A later start could save '+money((best.e.current-best.e.low)*e,best.p.currency)+'.';$('#insightText').textContent='Based on the published schedule: '+best.name+' drops to '+money(best.e.low,best.p.currency)+'/kWh. Energy-only estimate for '+e+' kWh; fees and driving costs excluded.';}else{$('#insightTitle').innerHTML='Plan your charge';$('#insightText').textContent='Choose a station to see its daily schedule and the estimated cost for your charge.';}drawMap(a);}
 async function getJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(18000)});const d=await r.json();if(!r.ok)throw Error(d.error||'Service is unavailable. Please retry.');return d;}
 async function load(){const n=++request;$('#status').textContent='Finding Superchargers near your selected location…';$('#cards').classList.add('loading');try{const d=await getJSON('/api/stations?lat='+center.lat+'&lng='+center.lng+'&radius='+$('#radius').value);if(n!==request)return;stations=(d.stations||[]).map(s=>({...s,priceReason:s.reason}));limit=15;checking=0;checked=stations.length;priceTotal=stations.length;if($('#status').textContent.startsWith('Finding Superchargers'))$('#status').textContent='';render();}catch(e){if(n!==request)return;stations=[];render();$('#status').textContent=e.message;}finally{if(n===request)$('#cards').classList.remove('loading');}}
@@ -66,6 +93,7 @@ function cancelSearch(){
   statusLine.textContent='';
 }
 function selectLocation(p){
+  $('#includeSaved').checked=false;
   cancelSearch();
   center={lat:Number(p.lat),lng:Number(p.lng)};
   area=p.name;
@@ -145,16 +173,12 @@ $('#locate').onclick=()=>{
     statusLine.textContent='Could not access location. Enter your city or ZIP instead.';
   },{timeout:12000,maximumAge:120000});
 };
-$('#radius').onchange=load;$('#power').onchange=render;$('#rateType').onchange=render;$('#energy').oninput=()=>{if($('#energy').checkValidity())render();};document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});render();});$('#more').onclick=()=>{limit+=100;render();};
+$('#radius').onchange=load;$('#power').onchange=render;$('#rateType').onchange=render;$('#energy').oninput=()=>{if($('#energy').checkValidity())render();};document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;limit=15;document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});render();});$('#more').onclick=()=>{limit+=100;render();};
 let overview, pins, boundsKey='';
 function pinRate(s){
-  if(s.e?.current!=null)return ['',money(s.e.current,s.p.currency)];
-  const b=s.history?.[currentType()]||s.prices?.[currentType()];
-  if(b?.schedule?.length&&b.zone&&!b.reference){
-    const rate=rateAt(b.schedule,minuteAt(new Date(),b.zone));
-    if(rate!=null)return ['old','~'+money(rate,b.currency)];
-  }
-  return ['none','—'];
+  const schedule=s.e||s.saved;
+  if(!schedule)return ['none','—'];
+  return [s.e?'':'old',(s.e?'':'~')+money(isLow()?schedule.low:schedule.current,s.book.currency)];
 }
 function drawOverview(rows){
   const panel=$('#overview');
@@ -178,8 +202,8 @@ function drawOverview(rows){
   L.circleMarker(center,{radius:6,color:'white',fillColor:'#2563eb',fillOpacity:1}).bindTooltip('Search center').addTo(pins);
   for(const s of rows){
     const [kind,label]=pinRate(s);
-    const title=s.name+' · '+(kind==='old'?'Saved rate ':kind==='none'?'Unavailable ':'Current rate ')+label;
-    const book=s.p||s.history?.[currentType()]||s.prices?.[currentType()];
+    const title=s.name+' · '+(kind==='old'?'Saved rate ':kind==='none'?'Unavailable ':isLow()?'24h low ':'Current rate ')+label;
+    const book=s.book;
     const checked=book?.updated?'<br>'+esc(freshnessLabel(s,book)):'';
     L.marker(s,{title,alt:title,riseOnHover:true,icon:L.divIcon({className:'pin '+kind,html:esc(label),iconSize:[Math.max(44,label.length*7+8),23]})})
       .bindTooltip(esc(s.name)+'<br>'+esc(title.slice(s.name.length+3))+(kind==='none'?'':' / kWh')+checked).on('click',()=>details(s.id)).addTo(pins);
@@ -223,7 +247,7 @@ if(window.ResizeObserver)new ResizeObserver(([entry])=>{
 $('#mapMode').onclick=()=>{boundsKey='';drawMap(ranked());};
 function drawMap(a){
   const rows=a.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng));
-  $('#mapKey').textContent=rows.length+' stops · Green: now / kWh · Orange: saved · — unknown';
+  $('#mapKey').textContent=rows.length+' stops · '+(isLow()?'24h low':'Now')+' / kWh · Green: recent · Orange: saved';
   drawOverview(rows);
 }
 $('#mapToggle').onclick=()=>{const visible=$('.mapwrap').classList.toggle('show');$('#mapToggle').setAttribute('aria-expanded',String(visible));$('#mapToggle').textContent=visible?'Hide map':'Show map';if(visible)drawMap(ranked());};

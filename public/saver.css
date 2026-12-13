@@ -155,3 +155,9 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 #notice:empty{display:none}
 @media(max-width:900px){.deal span{font-size:12px}}
 @media(min-width:761px) and (max-height:760px){.aside{position:static}}
+
+.savedChoice{display:flex;align-items:center;gap:10px;background:#fff5df;color:#714606;border:1px solid #f0dbac;border-radius:12px;padding:11px 14px;margin:-6px 0 16px;cursor:pointer;font-size:13px}
+.savedChoice input{width:19px;height:19px;flex:none;accent-color:var(--brand);margin:0}
+.savedChoice b{display:block;font-size:14px}
+.rate.saved{color:#86520b}
+#sortHelp{margin:0 0 16px}

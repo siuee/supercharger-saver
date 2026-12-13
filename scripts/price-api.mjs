@@ -24,5 +24,28 @@ for(const [key,data] of [['price-api-extra',extra],['price-api-report',report]])
  commands.push(q`INSERT INTO sync_state(key,value) VALUES (${key},${JSON.stringify(data)}::jsonb)
  ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()`);
 }
-await q.transaction(commands);
+// Verify every imported station in the same database snapshot as the writes.
+const stamps=JSON.stringify(Object.fromEntries(entries.map(x=>[x.id,x.value.updated])));
+commands.push(q`SELECT count(*)::int AS matched
+ FROM jsonb_each_text(${stamps}::jsonb) expected
+ JOIN sync_state actual ON actual.key='price-api:'||expected.key
+ WHERE actual.value->>'updated'>=expected.value`);
+const results=await q.transaction(commands);
+if(results.at(-1)[0].matched!==entries.length)throw Error('Database coverage verification failed');
+console.log('Verified database timestamps:',entries.length);
 console.log(report,skipped.slice(0,8));
+
+if(process.env.GITHUB_ACTIONS==='true'){
+ for(let attempt=0;attempt<8;attempt++){
+  try{
+   const response=await fetch('https://supercharger-saver.vercel.app/api/status',{redirect:'error',signal:AbortSignal.timeout(10000)});
+   const live=(await response.json()).priceImport;
+   if(live?.built===built&&live.imported===entries.length&&live.checkedAt===report.checkedAt){
+    console.log('Production confirmed snapshot',built);
+    break;
+   }
+  }catch{/* Short delay for transient production failures. */}
+  if(attempt===7)throw Error('Production did not confirm the imported snapshot');
+  await new Promise(resolve=>setTimeout(resolve,5000));
+ }
+}

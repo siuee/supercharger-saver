@@ -27,7 +27,7 @@ for(const {country,stations} of countries){
 flushCountries();
 for(const group of groups){
  const begin=ids.size;
- const filters=group.count>10000?['nrel_afdc','openchargemap']:[''];
+ const filters=group.count>10000?['nrel_afdc','openchargemap','dcfctracker']:[''];
  for(const source of filters){
   let total;
   for(let offset=0;offset===0||offset<total;offset+=1000){

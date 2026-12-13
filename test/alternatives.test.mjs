@@ -40,3 +40,11 @@ test('tile selection covers latitude boundaries and worldwide radius limits',()=
   }
  }
 });
+
+test('drop near-zero ocean placeholders during import and cached reads, keep Greenwich',()=>{
+ const location={...s,lat:-.00012,lng:.03};
+ assert.equal(alternative(location),null);
+ assert.deepEqual(closest([location],{lat:0,lng:0},25),[]);
+ assert.ok(alternative({...location,lat:51.48,lng:0}));
+ assert.ok(alternative({...location,lat:0,lng:-78}));
+});

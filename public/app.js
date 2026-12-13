@@ -86,7 +86,8 @@ function otherRate(s){
  const r=s.rates;
  if(!r)return 'Confirm price in the network app';
  const amount=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:4,minimumFractionDigits:2}).format(n);
- return 'Reported '+esc(r.currency)+' '+amount(r.min)+(r.max>r.min?'–'+amount(r.max):'')+'/kWh · '+esc(r.checked);
+ const label=Date.now()-Date.parse(r.checked)>30*86400000?'Historical ':'Reported ';
+ return label+esc(r.currency)+' '+amount(r.min)+(r.max>r.min?'–'+amount(r.max):'')+'/kWh · '+esc(r.checked);
 }
 async function loadAlternatives(){
  const version=++otherVersion;

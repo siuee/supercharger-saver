@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepare,convert,download} from '../lib/price-api.js';
+import {officialSnapshot} from '../lib/snapshot.js';
+import {directory} from '../lib/directory.js';
+const hourly_24=Array.from({length:24},(_,i)=>i<8?.2:.45);
+const tesla={hourly_24,same_every_day:true};
+const row={id:'45384',currency:'USD',timezone:'America/Chicago',last_checked:'2026-12-10T06:32:43Z',
+ pricing_model:'Time-of-use',latitude:32.9,longitude:-96.9,country_code:'US',prices:{tesla,other_ev:tesla,other_ev_membership:tesla}};
+const now=Date.parse(row.last_checked);
+test('price API maps payer schedules and keeps the observation time',()=>{
+ const apiData=convert(row);
+ const res=officialSnapshot(row.id,{apiData},now);
+ assert.deepEqual(Object.keys(res.prices),['member','public','subscription']);
+ assert.deepEqual(res.prices.member.schedule,[{from:'00:00',to:'08:00',rate:.2},{from:'08:00',to:'24:00',rate:.45}]);
+ const old=officialSnapshot(row.id,{apiData},now+86400000);
+ assert.deepEqual(old.prices,{});
+ assert.equal(Date.parse(old.history.member.updated),now);
+});
+test('dynamic and weekday-specific rates never become current',()=>{
+ for(const r of [{...row,pricing_model:'Dynamic'},{...row,prices:{tesla:{...tesla,same_every_day:false}}}]){
+  const apiData=convert(r);
+  const res=officialSnapshot(row.id,{apiData},now);
+  assert.deepEqual(res.prices,{});
+  assert.deepEqual(res.history.member.range,[.2,.45]);
+  assert.equal(directory([{id:row.id}],new Map([[row.id,{apiData}]]),now)[0].books.member.source,'Kilowatt Index');
+ }
+});
+test('conflicting coordinates use source metadata and do not borrow another station tariff',()=>{
+ const result=prepare([row],[{id:row.id,lat:0,lng:0}]);
+ assert.equal(result.extra[0].lat,row.latitude);
+ assert.equal(result.entries[0].value.conflict,true);
+});
+test('partial API snapshots are rejected',async()=>{
+ await assert.rejects(download(async url=>Response.json(url.endsWith('/')?{scraped_at:'now'}:{total:2,offset:0,results:[row]})));
+});

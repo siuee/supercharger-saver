@@ -1,0 +1,24 @@
+name: Import worldwide Price API
+on:
+  schedule:
+    - cron: '13 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-api-prices
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/price-api.mjs
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

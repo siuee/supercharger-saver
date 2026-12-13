@@ -3,25 +3,26 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let stations=[],offset=0,all=false,generation=0;
 const size=50;
-const books=s=>Object.values(s.books).filter(b=>ageLabel(b.updated)!=='missing');
+const books=s=>Object.values(s.books);
+const recentBook=b=>!b.reference&&ageLabel(b.updated)==='recent';
 const formats=new Map();
 function panel(book,title){
  if(!book)return '';
  const {currency,zone,schedule,updated,source}=book;
- const age=ageLabel(updated);
- if(age==='missing')return '';
+ const age=recentBook(book)?'recent':ageLabel(updated)==='last-known'?'last-known':'historical';
  if(!formats.has(currency))formats.set(currency,new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:4}));
  const fmt=x=>formats.get(currency).format(x);
- const values=schedule.map(w=>w.rate),low=Math.min(...values),high=Math.max(...values);
+ const values=book.range||schedule.map(w=>w.rate),low=Math.min(...values),high=Math.max(...values);
  const range=fmt(low)+(low===high?'':' – '+fmt(high));
  const price=age==='recent'?fmt(rateAt(schedule,minuteAt(new Date(),zone)))+' now':range;
- const label=age==='recent'?'Recent':age==='last-known'?'Last known':'Historical';
+ const label=book.reference|| (age==='recent'?'Recent':age==='last-known'?'Last known':'Historical');
  return '<section class="'+age+'"><b>'+title+' · '+label+'</b><strong>'+esc(currency)+' '+price+' / kWh</strong>'+
- '<small>'+esc(source)+' · Checked '+esc(updated.slice(0,10))+' UTC</small><details><summary>Schedule · '+esc(zone)+'</summary>'+
- schedule.map(w=>'<div class="line"><span>'+esc(w.from)+' – '+esc(w.to)+'</span><b>'+fmt(w.rate)+'</b></div>').join('')+'</details></section>';
+ '<small>'+(source==='Kilowatt Index'?'<a target="_blank" rel="noreferrer" href="https://kilowattindex.com/site/'+encodeURIComponent(book.id)+'/">Kilowatt Index</a>':esc(source))+' · Checked '+esc(updated.slice(0,10))+' UTC</small>'+(book.reference?'</section>':'<details><summary>Schedule · '+esc(zone)+'</summary>'+
+ schedule.map(w=>'<div class="line"><span>'+esc(w.from)+' – '+esc(w.to)+'</span><b>'+fmt(w.rate)+'</b></div>').join('')+'</details></section>');
 }
 function card(s){
- const rates=panel(s.books.member,'Tesla / member')+panel(s.books.public,'Non-member');
+ for(const book of books(s))book.id=s.id;
+ const rates=panel(s.books.member,'Tesla')+panel(s.books.public,'Non-member')+panel(s.books.subscription,'Other EV member');
  return '<article><div class="line"><h2>'+esc(s.name)+'</h2><a target="_blank" rel="noreferrer" href="'+esc(teslaMapUrl(s.id))+'">Tesla ↗</a></div>'+
  '<small>'+esc([s.address,s.country].filter(Boolean).join(' · '))+'</small>'+
  (rates?'<div class="prices">'+rates+'</div>':'<p class="muted">No saved rate available</p>')+'</article>';
@@ -34,9 +35,10 @@ function render(){
   const a=books(s);
   if(show==='all')return true;
   if(show==='missing')return !a.length;
+  if(show==='api')return a.some(b=>b.source==='Kilowatt Index');
   if(show==='niek')return a.some(b=>b.source==='Niek');
-  if(show==='recent')return a.some(b=>ageLabel(b.updated)==='recent');
-  if(show==='older')return a.some(b=>ageLabel(b.updated)!=='recent');
+  if(show==='recent')return a.some(recentBook);
+  if(show==='older')return a.some(b=>!recentBook(b));
   return a.length;
  });
  const end=all?matches.length:Math.min(offset+size,matches.length);
@@ -60,13 +62,23 @@ $('filters').onreset=()=>queueMicrotask(reset);
 $('expand').onclick=()=>{offset=0;all=!all;render();};
 for(const [id,delta] of [['prev',-size],['next',size]])$(id).onclick=()=>{offset+=delta;render();$('results').scrollIntoView();};
 try{
- const response=await fetch('/api/stations?view=world');
- if(!response.ok)throw Error();
- stations=(await response.json()).stations;
+ async function page(offset){
+  const response=await fetch('/api/stations?view=world&offset='+offset);
+  if(!response.ok)throw Error();
+  return response.json();
+ }
+ const first=await page(0);
+ stations=first.stations;
+ for(let offset=500;offset<first.total;offset+=1500){
+  const pages=await Promise.all([offset,offset+500,offset+1000].filter(i=>i<first.total).map(page));
+  for(const part of pages)stations.push(...part.stations);
+  $('summary').textContent='Loading '+stations.length+' of '+first.total+' stations…';
+ }
+ stations.sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name));
  const countries=[...new Set(stations.map(s=>s.country))].sort();
  for(const country of countries)$('country').add(new Option(country,country));
  const withPrices=stations.filter(s=>books(s).length).length;
- const recent=stations.filter(s=>books(s).some(b=>ageLabel(b.updated)==='recent')).length;
+ const recent=stations.filter(s=>books(s).some(recentBook)).length;
  $('summary').textContent=stations.length+' stations · '+countries.length+' countries / regions · '+withPrices+' with saved rates · '+recent+' recent';
  const filter=new URLSearchParams(location.search).get('show');
  if([...$('show').options].some(o=>o.value===filter))$('show').value=filter;

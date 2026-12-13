@@ -49,3 +49,9 @@ Standard public Linux runner, every five minutes when enabled, up to 33 due IDs 
 ## European secondary source
 
 [ Niek / tesla-superchargers ](https://github.com/Niek/tesla-superchargers) is checked daily at 11:47 UTC by Update Niek European schedules. Only matched public station tariffs are retained, separately from direct observations. Match by Tesla slug and proximity within 150 m or a single nearby candidate within 80 m. Duplicate matches are dropped. Member and user correspond to member and public, respectively. The source may substitute user prices for missing member prices. Time zones are inferred from region. Only complete single-rate kWh windows qualify. A download never renews updatedAt. Direct recent observations take precedence. Older records appear only as last-known or historical prices. The upstream repository lists no explicit reuse license. Review reuse rights before commercial use or redistribution.
+
+## Worldwide Price API
+
+The Import worldwide Price API workflow runs daily at 12:13 UTC or by manual dispatch. scripts/price-api.mjs reads all pages of https://tesla-supercharger-price-api.vercel.app/stations with full=true. Kilowatt Index supplies the figures. Source links on cards identify individual stations. Confirm reuse rights before redistribution.
+
+The importer uses station last_checked, never the API build date, and rejects incomplete snapshots. Neon sync_state holds price-api:<id>, price-api-extra and price-api-report. Only the display schedule is normalized. Dynamic or day-dependent rates are reference ranges only. Location conflicts use the API's coordinates and metadata. The directory endpoint uses offset in multiples of 500 and returns total. Importing does not refresh the upstream API's static stations.json. Its owner must update and deploy that snapshot separately.

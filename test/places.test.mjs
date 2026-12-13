@@ -37,3 +37,9 @@ test('sitemap, breadcrumbs and geography derive from the same tree',()=>{
  }
  assert.ok(!structured([{name:'A < B'}]).includes('A < B'));
 });
+
+test('station-only sitemap excludes regional pages and contains each station once',()=>{
+ const xml=locationsXml(tree,true);
+ const paths=Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>new URL(m[1]).pathname);
+ assert.deepEqual(paths.sort(),rows.map(s=>'/station/'+s.id).sort());
+});

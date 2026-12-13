@@ -94,6 +94,10 @@
     {
       "source": "/locations.xml",
       "destination": "/api/places?path=locations.xml"
+    },
+    {
+      "source": "/stations.xml",
+      "destination": "/api/places?path=stations.xml"
     }
   ]
 }

@@ -10,10 +10,10 @@ export default async function places(req,res){
   const index=await getIndex();
   if(!trees.has(index))trees.set(index,geography(index));
   const tree=trees.get(index),node=tree.nodes.get(path);
-  if(path==='/locations.xml'){
+  if(path==='/locations.xml'||path==='/stations.xml'){
    res.setHeader('Content-Type','application/xml; charset=utf-8');
    res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=3600');
-   return res.end(req.method==='HEAD'?undefined:locationsXml(tree));
+   return res.end(req.method==='HEAD'?undefined:locationsXml(tree,path==='/stations.xml'));
   }
   if(!node){res.statusCode=404;return res.end('<a href="/superchargers">Browse all Superchargers</a>');}
   const rows=node.station||node.kind==='city'?await hydrate(node.rows.slice(0,12)):[];

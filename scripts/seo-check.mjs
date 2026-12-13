@@ -12,7 +12,7 @@ async function get(path){
 const urls=xml=>Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
 const pages=urls(await get('/sitemap.xml'));
 const robots=await get('/robots.txt');
-for(const path of ['/sitemap.xml','/locations.xml'])assert.ok(robots.includes('Sitemap: '+origin+path));
+for(const path of ['/sitemap.xml','/locations.xml','/stations.xml'])assert.ok(robots.includes('Sitemap: '+origin+path));
 if(live){
  const redirect=await fetch(origin+'/index.html',{redirect:'manual'});
  assert.equal(redirect.status,308);
@@ -22,6 +22,8 @@ if(live){
  assert.ok(locations.every(url=>url.startsWith(origin+'/station/')||url.startsWith(origin+'/superchargers/')));
  const stations=locations.filter(url=>url.includes('/station/'));
  assert.ok(stations.length>8000);
+ const dedicated=urls(await get('/stations.xml'));
+ assert.deepEqual(dedicated.sort(),[...stations].sort(),'Station sitemap differs from location directory');
  console.log(stations.length,'stations;',locations.length,'geographic URLs');
  pages.push(stations[0],locations.find(u=>u.includes('/superchargers/')&&u.split('/').length>=7),stations.at(-1));
 }

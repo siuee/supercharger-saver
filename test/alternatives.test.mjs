@@ -20,7 +20,7 @@ test('preserve nearest list and merge overlapping sources',()=>{
 
 import handler from '../api/alternatives.js';
 test('nearby request validation rejects unsupported filters and missing coordinates before DB use',async()=>{
- for(const params of ['','lat=33&lng=80&radius=11','lat=91&lng=20&radius=10','lat=0&lng=2&radius=50&power=900','lat=&lng=1&radius=50']){
+ for(const params of ['','lat=32&lng=45&radius=10&page=-1','lat=32&lng=45&radius=10&page=1.5','lat=33&lng=80&radius=11','lat=91&lng=20&radius=10','lat=0&lng=2&radius=50&power=900','lat=&lng=1&radius=50']){
   const res={setHeader(){},end(body){this.message=JSON.parse(body)}};
   await handler({method:'GET',url:'/api/alternatives?'+params},res);
   assert.equal(res.statusCode,400);

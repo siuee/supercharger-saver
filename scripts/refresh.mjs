@@ -1,6 +1,6 @@
 import {setTimeout as delay} from 'node:timers/promises';
-import {getCatalog,stationBodyFromDetail} from '../lib/service.js';
-import {ensureSchema,setSyncState,setLastScraperRun,upsertStationSuccess} from '../lib/db.js';
+import {stationBodyFromDetail} from '../lib/service.js';
+import {ensureSchema,getSyncState,setLastScraperRun,upsertStationSuccess} from '../lib/db.js';
 import {refresh} from '../lib/refresh.js';
 
 import {loadFeed,feedStation} from '../lib/feed.js';
@@ -9,11 +9,11 @@ let feed,feedFailed=false;
 await ensureSchema();
 const report=await refresh({
  async catalog(){
-  const data=await getCatalog(true);
-  const stations=data.stations.filter(s=>data.source==='tesla'||['USA','US','United States','United States of America'].includes(s.country));
-  if(!stations.length)throw Error('Empty catalog');
-  await setSyncState('station_catalog',{...data,stations});
-  if(!endpoint)return stations;
+  const data=await getSyncState('station_catalog');
+  const stations=data?.stations;
+  if(!stations?.length)throw Error('Empty catalog');
+  // The legacy station endpoint is configured for the US only.
+  if(!endpoint)return stations.filter(s=>['USA','US','United States','United States of America'].includes(s.country));
   try{
    feed=await loadFeed(endpoint,process.env.TESLA_FEED_TOKEN);
    const covered=stations.filter(station=>feed.has(station.id));

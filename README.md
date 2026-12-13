@@ -4,7 +4,7 @@ Compare Tesla Find Us per-kWh schedules near a location now and over the next 24
 
 ## Data flow
 
-GitHub Actions runs npm run scrape daily at 11:27 UTC. It loads the US catalog (Supercharge.info provides locations only when Tesla is unavailable), requests Tesla Find Us charger details once per unique station, validates complete daily schedules, and stores station-local windows in Neon. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.
+GitHub Actions runs npm run scrape daily at 11:27 UTC. It saves a worldwide open-station catalog from Supercharge.info in Neon, then for the US legacy path, requests Tesla Find Us charger details once per unique station, validates complete daily schedules, and stores station-local windows in Neon. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.
 
 GET /api/stations?lat=32.814&lng=-96.9489&radius=10 returns nearby stops with one bulk price query. GET /api/pricing?id=45384 returns one station. Both use the same source and age checks. The shared catalog is cached in memory, with a network fallback on cold start if the database catalog is missing or older than seven days. Visitor requests never fetch station prices or write GPS coordinates to the database.
 
@@ -36,4 +36,6 @@ Maintainers can supply the optional reviewed JSON input to Daily price scraper i
 
     {"observedAt":"2026-12-13T00:06:00Z","zone":"America/Chicago","stations":[["example",[0,8,20],[19,40,36],[26,56,50]]]}
 
-Each tuple is Tesla location slug, local start hours starting at midnight, Tesla cents/kWh, and optionally non-member cents/kWh. The chart may begin at 4am. Reorder by local hour. Do not enter congestion fees or demand-dependent prices. Only whole-hour USD schedules are supported. Use the original check time, never extend freshness by replaying an old chart. Validate all rows before writing. Each record expires from comparisons after 24 hours.
+Each tuple is Tesla location slug, local start hours starting at midnight, Tesla cents/kWh, and optionally non-member cents/kWh. The chart may begin at 4am. Reorder by local hour. Do not enter congestion fees or demand-dependent prices. Whole-hour schedules use ISO 4217 currency minor units. Set currency on the batch (default USD). For JPY enter whole yen. Never mix currencies or time zones in a batch. Use the original check time, never extend freshness by replaying an old chart. Validate all rows before writing. Each record expires from comparisons after 24 hours.
+
+Run node scripts/world.mjs before the first local scrape. The catalog_only workflow option refreshes international locations without fetching rates. The authorized export supports all matching station IDs worldwide. Location coverage does not imply price coverage. Kilowatt Index is linked as a separate resource and its database is not mirrored.

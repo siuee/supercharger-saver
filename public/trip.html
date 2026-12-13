@@ -20,6 +20,7 @@
 <section class="journey"><h2>Your route</h2>
 <div id="places"><label>From<input required placeholder="Starting city or address" maxlength="180"></label><label>To<input required placeholder="Destination" maxlength="180"></label></div>
 <div class="row"><button type="button" id="swap"><span aria-hidden="true">⇅</span> Swap</button><button type="button" id="add">+ Add stop</button><label><input type="checkbox" id="round"> Round trip</label></div>
+<output id="roadMiles" aria-live="polite"></output>
 <div class="pair"><label>Quick plan<input id="quick" placeholder="Dallas to Austin" maxlength="400"></label><button type="button" id="parse">Fill route</button></div>
 <label class="leave">Departure · local time<input type="datetime-local" id="when" required></label>
 </section>
@@ -46,10 +47,10 @@
 <label><input id="remember" type="checkbox"> Remember recent routes locally</label>
 </div></details>
 <div id="recent"></div><button class="primary reveal" id="go"><span>Find charging stops</span><i aria-hidden="true">→</i></button>
-<p class="small">Place searches use Photon. Route coordinates go to OSRM via FOSSGIS. Check your car’s navigation, access and rates before driving.</p>
+<p class="small">Typing a place requests suggestions from Photon. Route coordinates go to OSRM via FOSSGIS. Check your car’s navigation, access and rates before driving.</p>
 </fieldset></form><noscript>Enable JavaScript to calculate a trip.</noscript>
 <div class="drive-track" aria-hidden="true"></div><p role="status" id="status"></p>
-<div id="results" hidden><h2>Your charging plan</h2><section id="summary"></section>
+<div id="results" hidden><h2 tabindex="-1" id="planTitle">Your charging plan</h2><section id="summary"></section>
 <div id="map"></div><button type="button" id="fit">Fit full route</button><p id="key">Select a pin to require a stop. Numbers show the planned order. The line shows the main road route.</p>
 <label>Require a charging stop<select id="pick"></select></label><div id="forced"></div>
 <div id="stops"></div><div id="hours"></div></div>

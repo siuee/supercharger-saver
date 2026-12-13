@@ -479,6 +479,7 @@ body.modal-open{overflow:hidden;touch-action:none}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+.worldlink{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:16px 20px;background:#e5f8ed;color:#164931;border-radius:16px;margin:0 0 18px;font-size:14px}.worldlink a{color:inherit;font-weight:700;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -508,6 +509,7 @@ body.modal-open{overflow:hidden;touch-action:none}
     </div>
   </section>
 
+  <div class="worldlink"><span>Looking beyond your search radius?</span><a href="/world.html">Browse all stations &amp; prices worldwide →</a></div>
   <form id="search" class="searchbox">
     <div class="location-input"><span aria-hidden="true">⌕</span><input id="location" aria-label="City, ZIP code or address" value="Irving, TX" placeholder="City, ZIP code or address" autocomplete="off" required maxlength="200"></div>
     <button class="primary" id="searchBtn">Search</button>

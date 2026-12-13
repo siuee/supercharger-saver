@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worldwide prices · Supercharger Saver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#14241f;font:15px/1.55 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:24px 4%}
+a{color:#046044;font-weight:650}header,footer,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:clamp(31px,5vw,56px);letter-spacing:-.055em;line-height:1.06;margin:32px 0 14px}
+#summary{background:#112f27;color:#b6f5d0;padding:22px;border-radius:18px;font-weight:650;font-size:18px}
+form{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}input,select,button{font:inherit;color:inherit;background:white;border:1px solid #cad7d0;border-radius:10px;padding:11px;min-width:0;max-width:100%}input{flex:2 1 230px}select{flex:1 1 155px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}
+article{border:1px solid #dfe7e3;background:white;border-radius:16px;margin:12px 0;padding:18px}
+h2{font-size:18px;margin:0}small,.muted{font-size:13px;color:#50645d}.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin-top:12px}
+section{border-radius:10px;background:#f3f5f4;padding:14px}section.recent{background:#e4f8ed}
+strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}summary{cursor:pointer;color:#06523a;font-weight:600;margin-top:6px}
+footer{padding:16px 0 40px}#results{scroll-margin:12px}p{margin:12px 0}
+</style></head><body><main>
+<header><a href="/">← Nearby search</a><b>Supercharger Saver</b></header>
+<h1>Worldwide charging prices</h1>
+<div id="summary" role="status">Loading worldwide stations…</div>
+<p>Both driver rates are shown where available. Older prices are for reference only. Expand a schedule for local times.</p>
+<form id="filters">
+<input id="query" type="search" placeholder="Station, city, address or ID" aria-label="Search stations">
+<select id="country" aria-label="Country"><option value="">All countries</option></select>
+<select id="show" aria-label="Price coverage"><option value="priced">All saved prices</option><option value="all">All stations</option><option value="recent">Under 24 hours</option><option value="older">Older prices</option><option value="niek">Niek dataset</option><option value="missing">No prices</option></select>
+<button type="reset">Clear</button></form>
+<div class="line" id="results"><b id="count" aria-live="polite"></b><button id="expand" hidden>Show all matches</button></div>
+<div id="list"></div>
+<footer><button id="prev">Previous</button><a href="#filters">Back to filters ↑</a><button id="next">Next</button></footer>
+<p class="muted">Locations from Supercharge.info. Prices from Tesla and <a href="https://github.com/Niek/tesla-superchargers">Niek’s dataset</a>. Confirm the session price with Tesla.</p>
+</main><script type="module" src="/world.js"></script></body></html>

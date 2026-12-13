@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
-for(const path of ['public/app.js','public/logic.js','lib/service.js','lib/tesla.js','lib/handler.js','lib/store.js','lib/sync.js','api/status.js','api/sync.js','api/stations.js','api/pricing.js','api/search.js'])execFileSync(process.execPath,['--check',path]);
+for(const path of ['public/world.js','lib/directory.js','public/app.js','public/logic.js','lib/service.js','lib/tesla.js','lib/handler.js','lib/store.js','lib/sync.js','api/status.js','api/sync.js','api/stations.js','api/pricing.js','api/search.js'])execFileSync(process.execPath,['--check',path]);
 const page=await readFile('public/index.html','utf8');
 assert.ok(page.includes('Supercharger Saver'));
 assert.ok(page.includes('data-sort="earliest"'));

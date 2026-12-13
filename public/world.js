@@ -1,0 +1,74 @@
+import {ageLabel,teslaMapUrl,rateAt,minuteAt} from './logic.js';
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let stations=[],offset=0,all=false,generation=0;
+const size=50;
+const books=s=>Object.values(s.books).filter(b=>ageLabel(b.updated)!=='missing');
+const formats=new Map();
+function panel(book,title){
+ if(!book)return '';
+ const {currency,zone,schedule,updated,source}=book;
+ const age=ageLabel(updated);
+ if(age==='missing')return '';
+ if(!formats.has(currency))formats.set(currency,new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:4}));
+ const fmt=x=>formats.get(currency).format(x);
+ const values=schedule.map(w=>w.rate),low=Math.min(...values),high=Math.max(...values);
+ const range=fmt(low)+(low===high?'':' – '+fmt(high));
+ const price=age==='recent'?fmt(rateAt(schedule,minuteAt(new Date(),zone)))+' now':range;
+ const label=age==='recent'?'Recent':age==='last-known'?'Last known':'Historical';
+ return '<section class="'+age+'"><b>'+title+' · '+label+'</b><strong>'+esc(currency)+' '+price+' / kWh</strong>'+
+ '<small>'+esc(source)+' · Checked '+esc(updated.slice(0,10))+' UTC</small><details><summary>Schedule · '+esc(zone)+'</summary>'+
+ schedule.map(w=>'<div class="line"><span>'+esc(w.from)+' – '+esc(w.to)+'</span><b>'+fmt(w.rate)+'</b></div>').join('')+'</details></section>';
+}
+function card(s){
+ const rates=panel(s.books.member,'Tesla / member')+panel(s.books.public,'Non-member');
+ return '<article><div class="line"><h2>'+esc(s.name)+'</h2><a target="_blank" rel="noreferrer" href="'+esc(teslaMapUrl(s.id))+'">Tesla ↗</a></div>'+
+ '<small>'+esc([s.address,s.country].filter(Boolean).join(' · '))+'</small>'+
+ (rates?'<div class="prices">'+rates+'</div>':'<p class="muted">No saved rate available</p>')+'</article>';
+}
+function render(){
+ const token=++generation,q=$('query').value.toLowerCase().trim(),country=$('country').value,show=$('show').value;
+ const matches=stations.filter(s=>{
+  if(country&&s.country!==country)return false;
+  if(q&&![s.name,s.country,s.address,s.id].join(' ').toLowerCase().includes(q))return false;
+  const a=books(s);
+  if(show==='all')return true;
+  if(show==='missing')return !a.length;
+  if(show==='niek')return a.some(b=>b.source==='Niek');
+  if(show==='recent')return a.some(b=>ageLabel(b.updated)==='recent');
+  if(show==='older')return a.some(b=>ageLabel(b.updated)!=='recent');
+  return a.length;
+ });
+ const end=all?matches.length:Math.min(offset+size,matches.length);
+ $('count').textContent=matches.length?(offset+1)+'–'+end+' of '+matches.length+' stations':'No matching stations. Try All stations or clear the filters.';
+ $('prev').disabled=offset===0;
+ $('next').disabled=end>=matches.length;
+ $('expand').hidden=matches.length<=size;
+ $('expand').textContent=all?'Use pages':'Show all '+matches.length+' matches';
+ $('list').replaceChildren();
+ function append(i){
+  if(generation!==token)return;
+  $('list').insertAdjacentHTML('beforeend',matches.slice(i,Math.min(i+size,end)).map(card).join(''));
+  if(i+size<end)requestAnimationFrame(()=>append(i+size));
+ }
+ append(offset);
+}
+function reset(){offset=0;all=false;render();}
+$('filters').onsubmit=e=>e.preventDefault();
+$('filters').oninput=reset;
+$('filters').onreset=()=>queueMicrotask(reset);
+$('expand').onclick=()=>{offset=0;all=!all;render();};
+for(const [id,delta] of [['prev',-size],['next',size]])$(id).onclick=()=>{offset+=delta;render();$('results').scrollIntoView();};
+try{
+ const response=await fetch('/api/stations?view=world');
+ if(!response.ok)throw Error();
+ stations=(await response.json()).stations;
+ const countries=[...new Set(stations.map(s=>s.country))].sort();
+ for(const country of countries)$('country').add(new Option(country,country));
+ const withPrices=stations.filter(s=>books(s).length).length;
+ const recent=stations.filter(s=>books(s).some(b=>ageLabel(b.updated)==='recent')).length;
+ $('summary').textContent=stations.length+' stations · '+countries.length+' countries / regions · '+withPrices+' with saved rates · '+recent+' recent';
+ const filter=new URLSearchParams(location.search).get('show');
+ if([...$('show').options].some(o=>o.value===filter))$('show').value=filter;
+ reset();
+}catch{$('summary').textContent='Unable to load worldwide prices. Please reload to retry.';}

@@ -32,3 +32,32 @@ test('coverage, country, accent and multi-token matching across filters',()=>{
  assert.equal(n('priced')+n('missing'),n('all'));
  assert.equal(n('niek')+n('api'),n('priced'));
 });
+
+import {worldPage} from '../lib/render.js';
+test('HTML has bounded listings, working pagination, canonical and safe text',()=>{
+ const data=query('page=2');
+ const html=worldPage(data,data.rows.map(r=>({...r,books:{}})));
+ assert.equal(html.split('<article>').length-1,50);
+ assert.match(html,/rel="next" id="next" href="\/world.html\?page=3"/);
+ assert.match(html,/rel="prev" id="prev" href="\/world.html"/);
+ assert.match(html,/canonical" href="https:\/\/supercharger-saver.vercel.app\/world.html\?page=2"/);
+ const filtered=worldPage({...data,q:'A&B "C" <park>'},[]);
+ assert.ok(filtered.includes('noindex,follow'));
+ assert.ok(filtered.includes('A&amp;B &quot;C&quot; &lt;park&gt;'));
+ assert.ok(!filtered.includes('<park>'));
+});
+test('empty and final pages never link beyond the final result',()=>{
+ for(const data of [query('q=nothing'),query('show=all&page=201')]){
+  const html=worldPage(data,data.rows.map(r=>({...r,books:{}})));
+  assert.ok(!html.includes('rel="next"'));
+  assert.ok(!html.includes('{{'));
+ }
+});
+test('concurrent directory requests remain isolated',async()=>{
+ await Promise.all(Array.from({length:80},async(_,i)=>{
+  const term=i%2?'dallas':'sao';
+  const result=query('q='+term);
+  assert.equal(result.rows.length,50);
+  assert.ok(result.rows.every(s=>s.words.includes(term)));
+ }));
+});

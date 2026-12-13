@@ -32,18 +32,22 @@ button,input,select{min-height:44px;font-size:16px}
 @media(max-width:600px){main{padding-top:14px}header{font-size:13px}form{display:grid;grid-template-columns:1fr 1fr}input,#show{grid-column:1/-1}#show{grid-row:2}article{padding:14px}.line h2{width:100%}.line{gap:6px}h1{margin-top:20px;font-size:29px}#summary{font-size:15px;padding:16px}footer{font-size:13px}}
 #summary{min-height:100px}#list{min-height:360px}#results{min-height:50px}
 @media(max-width:600px){#summary{min-height:104px}#results{min-height:80px}}
+#clear,footer a{display:inline-flex;align-items:center;min-height:44px}
+#filters button{background:#08644f;color:white}#filters a{justify-content:center}
+#results{scroll-margin:12px}
+@media(max-width:600px){#country{grid-column:1/-1}}
 </style></head><body><main>
 <header><a href="/">← Nearby search</a><b>Supercharger Saver</b></header>
 <h1>Worldwide Tesla Supercharger prices</h1>
-<div id="summary" role="status">Loading worldwide stations…</div>
+<div id="summary" role="status">{{summary}}</div>
 <p>Driver rates are shown where available. Older prices are for reference only. Expand a schedule for local times.</p>
-<form id="filters">
-<input id="query" type="search" placeholder="Station, city, address or ID" aria-label="Search stations">
-<select id="country" aria-label="Country"><option value="">All countries</option></select>
-<select id="show" aria-label="Price coverage"><option value="priced">All saved prices</option><option value="all">All stations</option><option value="recent">Under 24 hours</option><option value="older">Older prices</option><option value="api">Kilowatt Index via API</option><option value="niek">Niek dataset</option><option value="missing">No prices</option></select>
-<button type="reset">Clear</button></form>
-<div class="line" id="results"><b id="count" aria-live="polite"></b><button id="expand" hidden>Show all matches</button></div>
-<div id="list"></div>
-<footer><button id="prev">Previous</button><a href="#filters">Back to filters ↑</a><button id="next">Next</button></footer>
+<form id="filters" action="/world.html" method="get">
+<input id="query" maxlength="120" name="q" value="{{q}}" type="search" placeholder="Station, city, address or ID" aria-label="Search stations">
+<select id="country" name="country" aria-label="Country"><option value="">All countries</option>{{countries}}</select>
+<select id="show" name="show" aria-label="Price coverage"><option value="priced">All saved prices</option><option value="all">All stations</option><option value="recent">Under 24 hours</option><option value="older">Older prices</option><option value="api">Kilowatt Index via API</option><option value="niek">Niek dataset</option><option value="missing">No prices</option></select>
+<button type="submit">Search</button><a id="clear" href="/world.html">Clear</a></form>
+<div class="line" id="results"><b id="count" aria-live="polite">{{count}}</b><a href="#list">View results ↓</a></div>
+<div id="list">{{cards}}</div>
+<footer>{{prev}}<a href="#filters">Back to filters ↑</a>{{next}}</footer>
 <p class="muted">Locations from Supercharge.info. Prices from <a href="https://tesla-supercharger-price-api.vercel.app/">our API</a> via <a href="https://kilowattindex.com/">Kilowatt Index</a>, Tesla and <a href="https://github.com/Niek/tesla-superchargers">Niek’s dataset</a>. Confirm the session price with Tesla.</p>
 </main><script type="module" src="/world.js"></script></body></html>

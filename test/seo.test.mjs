@@ -6,7 +6,7 @@ const base='https://supercharger-saver.vercel.app';
 const sitemap=read('sitemap.xml');
 for(const file of ['index.html','world.html']){
  test(file+' is discoverable and has accurate metadata',()=>{
-  const html=read(file),url=base+'/'+(file==='index.html'?'':file);
+  const html=file==='world.html'?readFileSync('views/world.html','utf8'):read(file),url=base+'/'+(file==='index.html'?'':file);
   assert.ok(sitemap.includes('<loc>'+url+'</loc>'));
   assert.ok(html.includes('rel="canonical" href="'+url+'"'));
   assert.equal(html.split('<h1>').length,2);

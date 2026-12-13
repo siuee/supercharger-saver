@@ -5,7 +5,8 @@
   "outputDirectory": "public",
   "functions": {
     "api/*.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "views/world.html"
     }
   },
   "redirects": [
@@ -71,6 +72,12 @@
           "value": "public, max-age=86400, immutable"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/world.html",
+      "destination": "/api/browse"
     }
   ]
 }

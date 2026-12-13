@@ -119,7 +119,8 @@
 <link rel="stylesheet" href="/saver.css">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="/navigation.css"><script type="module" src="/favorites.js"></script></head>
+<link rel="stylesheet" href="/navigation.css"><script type="module" src="/favorites.js"></script><link rel="stylesheet" href="/planning.css">
+</head>
 <body class="pending">
 <header class="site-header"><a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a><nav aria-label="Main"><a href="/" aria-current="page">Nearby</a><a href="/world.html">Worldwide</a><a href="/trip.html">Trip planner</a></nav></header>
 <main>
@@ -208,9 +209,14 @@
 
   <section class="sources"><button id="about">How it works</button><button id="scoutHelp">How prices refresh ↗</button><p id="syncStatus" role="status"></p><button id="aboutMobile">How to compare rates ↗</button></section>
   <p><a href="/superchargers">Browse Superchargers by country and city →</a></p>
-  <section class="seo"><h2>Plan your charging stop</h2>
-   <a class="trip-link" href="/trip.html">Long-distance charging estimate →</a>
-   <p><a href="/guides/charging-cost.html">Calculate charging costs</a> · <a href="/guides/cheapest-time.html">Choose the cheapest time</a> · <a href="/guides/reading-rates.html">Understand price labels</a></p>
+  <section class="drive-hub">
+   <div class="drive-banner"><span class="ridge" aria-hidden="true"></span><h2>Plan your charging stop</h2>
+   <p>Compare stops, charging costs and departure times along your route.</p>
+   <a class="trip-link" href="/trip.html">Long-distance charging estimate →</a></div>
+   <div class="drive-guides"><a href="/guides/charging-cost.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 7c0-4-10-4-10 1s10 3 10 8-10 5-10 1"/></svg><span><b>Calculate charging costs</b><small>Estimate a top-up for your car.</small></span></a>
+<a href="/guides/cheapest-time.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg><span><b>Choose the cheapest time</b><small>Compare peak and off-peak rates.</small></span></a>
+<a href="/guides/reading-rates.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l10 10-9 9L3 12ZM8 8h.1"/></svg><span><b>Understand price labels</b><small>See how fresh each rate is.</small></span></a>
+</div>
   </section>
   <section class="seo" aria-labelledby="seo-heading">
     <h2 id="seo-heading">Compare Tesla Supercharger prices near you</h2>

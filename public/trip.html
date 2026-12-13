@@ -10,10 +10,12 @@
 <link rel="stylesheet" href="/saver.css"><link rel="icon" href="/icon.svg">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="/trip.css"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/favorites.js"></script></head>
+<link rel="stylesheet" href="/trip.css"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/favorites.js"></script><link rel="stylesheet" href="/planning.css">
+</head>
 <body><header class="site-header"><a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a><nav aria-label="Main"><a href="/">Nearby</a><a href="/world.html">Worldwide</a><a href="/trip.html" aria-current="page">Trip planner</a></nav></header>
-<main class="place"><a class="site-action" href="/">← Nearby search</a><h1>Long-distance charging estimate</h1>
-<p>Find Superchargers along your drive. Compare stops by estimated price or travel time.</p>
+<main class="place"><a class="site-action" href="/">← Nearby search</a><div class="drive-banner"><span class="ridge" aria-hidden="true"></span><span class="drive-tag">Tesla trip planner</span>
+<h1>Long-distance charging estimate</h1>
+<p>Find Superchargers on your route and compare the cost of leaving at different times.</p></div>
 <form id="trip"><fieldset id="controls" disabled><legend>Trip details</legend>
 <div class="pair"><label>Quick plan<input id="quick" placeholder="Dallas to Houston via Austin" maxlength="400"></label><button type="button" id="parse">Fill route</button></div>
 <div id="places"><label>From<input required placeholder="City or address" maxlength="180"></label><label>To<input required placeholder="Destination" maxlength="180"></label></div>
@@ -39,7 +41,7 @@
 <div id="recent"></div><button class="primary" id="go">Find charging stops</button>
 <p class="small">Place searches use Photon. Route coordinates go to OSRM via FOSSGIS. Check your car’s navigation, access and rates before driving.</p>
 </fieldset></form><noscript>Enable JavaScript to calculate a trip.</noscript>
-<p role="status" id="status"></p>
+<div class="drive-track" aria-hidden="true"></div><p role="status" id="status"></p>
 <div id="results" hidden><h2>Your route</h2><section id="summary"></section>
 <div id="map"></div><button type="button" id="fit">Fit full route</button><p id="key">Select a pin to require a stop. Numbers show the planned order. The line shows the main road route.</p>
 <label>Require a charging stop<select id="pick"></select></label><div id="forced"></div>

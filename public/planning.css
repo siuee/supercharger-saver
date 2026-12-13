@@ -1,0 +1,281 @@
+.drive-hub {
+  max-width: 1160px;
+  margin: 32px auto;
+}
+.drive-banner {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #103b34;
+  color: white;
+  padding: 32px 46% 32px 32px;
+  margin: 16px 0;
+}
+.drive-banner :is(h1, h2) {
+  text-wrap: balance;
+  font: 750 clamp(28px, 3.5vw, 40px)/1.07 system-ui;
+  letter-spacing: -0.045em;
+  color: white;
+  margin: 0;
+}
+.drive-banner p {
+  color: #e1f3e9;
+  margin: 12px 0 0;
+  line-height: 1.5;
+  font-size: 16px;
+}
+.drive-tag {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #cbfa73;
+  margin-bottom: 12px;
+  font-weight: 750;
+}
+.ridge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 100%;
+  width: 53%;
+  background: url(/ridge.svg) right bottom/cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 35%);
+}
+.ridge:after,
+.drive-track:after {
+  content: "";
+  position: absolute;
+  background: url(/drive.svg) center bottom/contain no-repeat;
+  width: 41%;
+  height: 40%;
+  bottom: 12%;
+  right: 14%;
+  transition: transform 0.65s ease;
+}
+.drive-banner a.trip-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #cbfa73;
+  color: #103b34;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 18px 0 0;
+  text-decoration: none;
+  font: bold 15px/1.4 system-ui;
+  text-align: center;
+}
+.drive-guides {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.drive-guides a {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 30px 18px 16px;
+  background: white;
+  border: 1px solid #cfdfd8;
+  border-radius: 16px;
+  color: #123b32;
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.drive-guides a:after {
+  content: "↗";
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.drive-guides b {
+  font-size: 16px;
+}
+.drive-guides small {
+  display: block;
+  font: 14px/1.4 system-ui;
+  color: #50665f;
+  margin-top: 3px;
+}
+.drive-guides svg {
+  box-sizing: content-box;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+  background: #def5ea;
+  padding: 10px;
+  border-radius: 14px;
+}
+.drive-guides a:nth-child(2) svg {
+  background: #fff0c5;
+}
+.drive-guides a:last-child svg {
+  background: #e5edff;
+}
+.drive-guides a:is(:hover, :focus-visible) {
+  background: radial-gradient(circle at 10% 50%, #def9dc, white 80%);
+  border-color: #6aa58c;
+}
+.drive-banner a.trip-link:hover {
+  background: #e1ffab;
+}
+#trip legend {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+#trip .pair {
+  background: #edf6f1;
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 4px;
+}
+#trip .row {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #dde9e3;
+}
+#trip :is(input, select):focus-visible {
+  outline: 3px solid #228264;
+  outline-offset: 2px;
+}
+#trip #go {
+  font-size: 17px;
+  min-height: 52px;
+  border: 0;
+}
+#trip #go:hover {
+  background: #103b34;
+}
+#summary .trip-total {
+  background: #103b34;
+  border-radius: 14px;
+  padding: 14px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #def1e6;
+}
+.trip-total > span {
+  display: block;
+  color: #cbfa73;
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.trip-total number-flow {
+  display: inline-block;
+}
+.trip-accessible {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.drive-track {
+  display: none;
+}
+.routing ~ .drive-track {
+  display: block;
+  position: relative;
+  height: 48px;
+  border-bottom: 3px dashed #689385;
+  overflow: hidden;
+}
+.drive-track:after {
+  height: 100%;
+  width: 96px;
+  bottom: 0;
+  left: 5%;
+}
+@media (max-width: 900px) {
+  .drive-guides {
+    grid-template-columns: 1fr;
+  }
+  .drive-guides a {
+    padding: 12px 32px 12px 14px;
+  }
+}
+@media (max-width: 700px) {
+  .drive-banner {
+    padding: 22px 18px 142px;
+  }
+  .ridge {
+    width: 100%;
+    height: 140px;
+    background-size: cover;
+    mask-image: linear-gradient(transparent, #000 32%);
+  }
+  .drive-banner a.trip-link {
+    font-size: 14px;
+    padding: 11px 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .drive-banner p {
+    font-size: 15px;
+  }
+  #trip .pair {
+    padding: 8px;
+    gap: 6px;
+  }
+  #trip .pair input {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drive-banner:is(:hover, :focus-within) .ridge:after {
+    transform: translateX(16%);
+  }
+  .drive-guides a:hover {
+    transform: translateY(-3px);
+  }
+  main:has(#trip.routing) .ridge:after {
+    animation: cruise 2s ease-in-out infinite alternate;
+  }
+  .routing ~ .drive-track:after {
+    animation: drive 3s linear infinite;
+  }
+  #stops article {
+    animation: arrive 0.36s ease-out var(--delay) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ridge:after,
+  .drive-guides a {
+    transition: none;
+  }
+}
+@keyframes drive {
+  from {
+    left: -96px;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes cruise {
+  from {
+    transform: translateX(-35%);
+  }
+  to {
+    transform: translateX(22%);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

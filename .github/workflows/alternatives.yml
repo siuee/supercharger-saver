@@ -1,0 +1,26 @@
+name: Other fast chargers
+on:
+  schedule:
+    - cron: '37 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: other-fast-chargers
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/alternatives.mjs
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

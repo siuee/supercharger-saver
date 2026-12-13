@@ -170,3 +170,15 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 @media(max-width:900px){.pending .notice{min-height:172px}.pending .savedChoice[hidden]{min-height:82px}}
 @media(max-width:760px){.hero h1{font-size:clamp(23px,6.5vw,36px)}}
 @media(max-width:380px){.pending .savedChoice[hidden]{min-height:101px}}
+
+.place{max-width:960px;overflow-wrap:anywhere}
+.place h1{font-size:clamp(29px,5vw,46px);line-height:1.13;margin:24px 0 16px;letter-spacing:-.04em}
+.place h2{margin:26px 0 12px}.place p{margin:12px 0;line-height:1.7}
+.place article,.place li{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.place ul{list-style:none;padding:0}
+.place .places,.place .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:12px}
+.place .places li{margin:0}.place .line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.place article h2{margin:0;width:100%}.place small{color:var(--muted);display:block;margin:8px 0}
+.place .prices section{background:var(--paper);padding:14px;border-radius:12px}
+.place .prices strong{display:block;font-size:18px}.place .prices .recent{background:#e3f3e8}
+.place article details{border:0}.place article summary{color:var(--brand)}

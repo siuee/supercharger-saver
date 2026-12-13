@@ -78,6 +78,18 @@
     {
       "source": "/world.html",
       "destination": "/api/browse"
+    },
+    {
+      "source": "/superchargers",
+      "destination": "/api/places?path=superchargers"
+    },
+    {
+      "source": "/superchargers/:parts*",
+      "destination": "/api/places?path=superchargers/:parts*"
+    },
+    {
+      "source": "/station/:id",
+      "destination": "/api/places?path=station/:id"
     }
   ]
 }

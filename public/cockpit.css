@@ -1,0 +1,388 @@
+.launch {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: #103b34;
+  color: white;
+  font: bold 24px system-ui;
+  animation: dismiss 0s 8s forwards;
+}
+.launch small {
+  font: 15px system-ui;
+  color: #cbfa73;
+}
+.launch img {
+  border-radius: 20px;
+}
+@keyframes dismiss {
+  to {
+    visibility: hidden;
+  }
+}
+.cockpit {
+  max-width: 1080px;
+}
+.intro,
+.charge,
+.range-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.intro {
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+.eyeline {
+  color: #08644f;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+.intro h1 {
+  margin: 6px 0 0;
+  font: 750 clamp(34px, 5vw, 54px)/1.04 system-ui;
+  letter-spacing: -0.055em;
+}
+#trip {
+  padding: 0;
+  border: none;
+  background: none;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+}
+.dashboard section,
+#trip details {
+  min-width: 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: white;
+  border: 1px solid #dbe5e0;
+  box-shadow: 0 8px 22px #12423708;
+}
+.journey h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+#places {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 0;
+}
+#places label {
+  position: relative;
+  border-radius: 16px;
+  background: #f3f6f5;
+  padding: 10px 12px 8px 42px;
+  font-size: 13px;
+  color: #476259;
+}
+#places label:before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: 15px;
+  width: 9px;
+  height: 9px;
+  border: 3px solid #148867;
+  border-radius: 50%;
+}
+#places label:last-child:before {
+  border-radius: 4px;
+  background: #113f36;
+  border-color: #113f36;
+}
+#places label:not(:last-child):after {
+  content: "";
+  position: absolute;
+  border-left: 2px dashed #82a89b;
+  top: 41px;
+  bottom: -26px;
+  left: 21px;
+  z-index: 1;
+}
+#places input {
+  background: none;
+  border: none;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  color: #14392e;
+  font-weight: 600;
+}
+#places label:focus-within {
+  box-shadow: inset 0 0 0 2px #10866a;
+  background: #f4fff8;
+}
+#trip #places input:focus-visible {
+  outline: none;
+}
+#trip .row {
+  padding: 10px 0;
+  border: 0;
+}
+#trip .row button,
+#parse,
+#places button {
+  border: 0;
+  border-radius: 24px;
+  background: #e4f5ec;
+  min-height: 40px;
+  padding: 8px 13px;
+}
+#trip .row label {
+  margin-left: auto;
+}
+#trip .pair {
+  background: none;
+  padding: 0;
+  margin: 10px 0 14px;
+  gap: 8px;
+}
+#trip #parse {
+  min-height: 46px;
+  background: #123b32;
+  color: white;
+  border-radius: 13px;
+}
+#trip :is(#quick, #when) {
+  border: 1px solid #d1dfda;
+  border-radius: 13px;
+}
+.dashboard .vehicle {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.garage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 52% 46%, #348477, transparent 60%),
+    linear-gradient(145deg, #164c43, #08261f);
+  border-radius: 22px;
+}
+.garage label,
+.range-info {
+  color: #cde9de;
+  font-size: 14px;
+}
+#trip #car {
+  color: white;
+  font-size: clamp(18px, 2vw, 24px);
+  letter-spacing: -0.03em;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+#car option {
+  background: #123b32;
+  color: white;
+}
+.showcar {
+  flex: 1;
+  min-height: 115px;
+  background: url(/drive.svg) center 55% / min(80%, 310px) auto no-repeat;
+  filter: drop-shadow(0 12px 12px #00181180);
+}
+.charge span {
+  display: flex;
+  align-items: center;
+  color: #cbfa73;
+  font-size: 22px;
+  font-weight: 700;
+}
+#trip #start {
+  appearance: textfield;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px dashed #ffffff70;
+  background: none;
+  color: inherit;
+  width: 3.3em;
+  text-align: right;
+  font-size: 26px;
+  padding: 3px;
+}
+#start::-webkit-inner-spin-button,
+#start::-webkit-outer-spin-button {
+  appearance: none;
+}
+#trip #level {
+  appearance: none;
+  background: linear-gradient(
+      to right,
+      #cbfa73 var(--fill),
+      #ffffff33 var(--fill)
+    )
+    center / 100% 9px no-repeat;
+  padding: 0;
+  margin: 0;
+  min-height: 38px;
+  border: 0;
+  cursor: pointer;
+  accent-color: #cbfa73;
+}
+#level::-webkit-slider-thumb {
+  appearance: none;
+  width: 23px;
+  height: 23px;
+  background: white;
+  border-radius: 100%;
+  box-shadow: 0 0 0 5px #ffffff30;
+}
+.range-info {
+  font-size: 13px;
+}
+#trip .priority {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 16px 20px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#trip .priority legend {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+#trip .priority input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  min-height: 1px;
+}
+.priority span {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #f0f4f2;
+  cursor: pointer;
+  min-height: 48px;
+}
+.priority input:checked + span {
+  background: #cbfa73;
+  color: #103b34;
+  box-shadow: inset 0 0 0 1px #8aca47;
+}
+.priority input:focus-visible + span {
+  outline: 3px solid #148867;
+}
+#trip details {
+  margin: 16px 0;
+  padding: 6px 18px;
+  border-radius: 16px;
+}
+#trip #go {
+  margin: 0;
+}
+#trip .small {
+  color: #586c65;
+}
+#hours button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  padding: 12px;
+  border-color: #d6e2de;
+  border-radius: 14px;
+  background: linear-gradient(#abe0ba, #abe0ba) bottom left/var(--cost) 4px
+    no-repeat;
+}
+#hours button small {
+  grid-column: 1/-1;
+  color: #4b6059;
+}
+#hours button[aria-pressed="true"] {
+  background-color: #e6f7e8;
+  border-color: #158564;
+}
+#stops article {
+  border-left: 5px solid #148867;
+  box-shadow: 0 8px 28px #103b3409;
+}
+#summary {
+  background: linear-gradient(125deg, #efffd6, #dbf4ea);
+}
+@media (max-width: 760px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .intro {
+    margin: 14px 0;
+  }
+  .intro .site-action {
+    display: none;
+  }
+  .dashboard .journey,
+  .garage {
+    padding: 16px;
+  }
+  #trip .row {
+    gap: 5px;
+  }
+  #trip .row button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #trip .row label {
+    font-size: 13px;
+  }
+  .showcar {
+    min-height: 100px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .launch img {
+    animation: pulseBolt 0.85s infinite alternate;
+  }
+  @keyframes pulseBolt {
+    to {
+      box-shadow:
+        0 0 0 14px #cbfa7322,
+        0 0 55px #cbfa7350;
+      transform: translateY(-5px);
+    }
+  }
+  .cockpit button:not(#go),
+  .priority span,
+  .showcar {
+    transition:
+      transform 0.22s,
+      box-shadow 0.22s,
+      background-color 0.22s;
+  }
+  .cockpit button:enabled:hover:not(#go),
+  .priority span:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px #14392e20;
+  }
+  .cockpit button:enabled:active:not(#go),
+  .priority span:active {
+    transform: scale(0.96);
+  }
+  .vehicle:hover .showcar {
+    transform: translateX(5%);
+  }
+  .routing .showcar {
+    animation: cruise 1.6s ease-in-out infinite alternate;
+  }
+}

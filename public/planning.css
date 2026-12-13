@@ -279,3 +279,71 @@
     transform: translateY(10px);
   }
 }
+
+#trip #go.reveal,
+.drive-banner .trip-link.reveal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 18px;
+  min-height: 58px;
+  font-weight: 750;
+}
+.drive-banner .trip-link.reveal {
+  width: fit-content;
+}
+.reveal i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 22px/1 system-ui;
+  background: #cbfa73;
+  color: #103b34;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.trip-link.reveal i {
+  background: #103b34;
+  color: white;
+}
+.reveal:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: circle(0 at 80% 50%);
+  z-index: -1;
+  background: #cbfa73;
+}
+.trip-link.reveal:before {
+  background: white;
+}
+#trip #go.reveal:is(:hover, :focus-visible, :active) {
+  color: #103b34;
+}
+.reveal:is(:hover, :focus-visible, :active):before {
+  clip-path: circle(120% at 80% 50%);
+}
+.reveal:is(:hover, :focus-visible, :active) i {
+  background: #103b34;
+  color: white;
+  transform: translateX(5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal:before {
+    transition: clip-path 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .reveal i,
+  .reveal {
+    transition:
+      transform 0.25s,
+      color 0.2s;
+  }
+  .reveal:active {
+    transform: scale(0.98);
+  }
+}

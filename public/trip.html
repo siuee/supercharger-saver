@@ -11,21 +11,28 @@
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="/trip.css"><link rel="stylesheet" href="/navigation.css"><script type="module" src="/favorites.js"></script><link rel="stylesheet" href="/planning.css">
-</head>
-<body><header class="site-header"><a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a><nav aria-label="Main"><a href="/">Nearby</a><a href="/world.html">Worldwide</a><a href="/trip.html" aria-current="page">Trip planner</a></nav></header>
-<main class="place"><a class="site-action" href="/">← Nearby search</a><div class="drive-banner"><span class="ridge" aria-hidden="true"></span><span class="drive-tag">Tesla trip planner</span>
-<h1>Long-distance charging estimate</h1>
-<p>Find Superchargers on your route and compare the cost of leaving at different times.</p></div>
-<form id="trip"><fieldset id="controls" disabled><legend>Trip details</legend>
-<div class="pair"><label>Quick plan<input id="quick" placeholder="Dallas to Houston via Austin" maxlength="400"></label><button type="button" id="parse">Fill route</button></div>
-<div id="places"><label>From<input required placeholder="City or address" maxlength="180"></label><label>To<input required placeholder="Destination" maxlength="180"></label></div>
-<div class="row"><button type="button" id="swap">Swap ends</button><button type="button" id="add">+ Add place</button><label><input type="checkbox" id="round"> Round trip</label></div>
-<div class="grid">
-<label>Leave at · your local time<input type="datetime-local" id="when" required></label>
-<label>Plan for<select id="mode"><option value="cost">Lowest estimated cost</option><option value="time">Least estimated time</option></select></label>
-<label>Car · example settings<select id="car"><option value="75,165">Model 3 Long Range</option><option value="75,185">Model Y Long Range</option><option value="95,205">Model S</option><option value="95,235">Model X</option><option value="">Custom EV</option></select></label>
-<label>Starting battery (%)<input type="number" id="start" value="80" min="1" max="100" required></label>
-</div>
+<link rel="stylesheet" href="/cockpit.css"></head>
+<body><div class="launch" role="status"><img src="/icon.svg" alt="" width="64" height="64">Supercharger Saver<small>Loading trip planner…</small></div><header class="site-header"><a class="logo" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#124237"/><path fill="#cbfa73" d="M19 3 7 18h8l-2 11 12-16h-8z"/></svg>Supercharger Saver</a><nav aria-label="Main"><a href="/">Nearby</a><a href="/world.html">Worldwide</a><a href="/trip.html" aria-current="page">Trip planner</a></nav></header>
+<main class="place cockpit">
+<div class="intro"><div><span class="eyeline">Supercharger trip planner</span><h1>Where to next?</h1></div><a class="site-action" href="/">← Nearby search</a></div>
+<form id="trip"><fieldset id="controls" disabled><legend class="trip-accessible">Trip details</legend>
+<div class="dashboard">
+<section class="journey"><h2>Your route</h2>
+<div id="places"><label>From<input required placeholder="Starting city or address" maxlength="180"></label><label>To<input required placeholder="Destination" maxlength="180"></label></div>
+<div class="row"><button type="button" id="swap"><span aria-hidden="true">⇅</span> Swap</button><button type="button" id="add">+ Add stop</button><label><input type="checkbox" id="round"> Round trip</label></div>
+<div class="pair"><label>Quick plan<input id="quick" placeholder="Dallas to Austin" maxlength="400"></label><button type="button" id="parse">Fill route</button></div>
+<label class="leave">Departure · local time<input type="datetime-local" id="when" required></label>
+</section>
+<section class="vehicle">
+<div class="garage"><label>Vehicle preset<select id="car"><option value="75,165">Model 3 Long Range</option><option value="75,185">Model Y Long Range</option><option value="95,205">Model S</option><option value="95,235">Model X</option><option value="">Custom EV</option></select></label>
+<div class="showcar" aria-hidden="true"></div>
+<div class="charge"><label for="start">Starting battery</label><span><input type="number" id="start" value="80" min="1" max="100" required>%</span></div>
+<input type="range" min="1" max="100" value="80" id="level" aria-label="Adjust starting battery percentage">
+<div class="range-info"><span id="rangeHint"></span><span>100%</span></div></div>
+<fieldset class="priority"><legend>Route priority</legend>
+<label><input type="radio" name="priority" value="cost" checked><span>Lowest cost</span></label>
+<label><input type="radio" name="priority" value="time"><span>Fastest trip</span></label></fieldset>
+</section></div>
 <details><summary>Battery, weather and pricing</summary><div class="grid">
 <label>Usable battery (kWh)<input id="battery" type="number" min="10" max="300" value="75" step="any" required></label>
 <label>Consumption (Wh/km)<input type="number" id="wh" min="50" max="900" value="165" required></label>
@@ -38,11 +45,11 @@
 <label><input id="saved" type="checkbox"> Include older prices for estimates</label>
 <label><input id="remember" type="checkbox"> Remember recent routes locally</label>
 </div></details>
-<div id="recent"></div><button class="primary" id="go">Find charging stops</button>
+<div id="recent"></div><button class="primary reveal" id="go"><span>Find charging stops</span><i aria-hidden="true">→</i></button>
 <p class="small">Place searches use Photon. Route coordinates go to OSRM via FOSSGIS. Check your car’s navigation, access and rates before driving.</p>
 </fieldset></form><noscript>Enable JavaScript to calculate a trip.</noscript>
 <div class="drive-track" aria-hidden="true"></div><p role="status" id="status"></p>
-<div id="results" hidden><h2>Your route</h2><section id="summary"></section>
+<div id="results" hidden><h2>Your charging plan</h2><section id="summary"></section>
 <div id="map"></div><button type="button" id="fit">Fit full route</button><p id="key">Select a pin to require a stop. Numbers show the planned order. The line shows the main road route.</p>
 <label>Require a charging stop<select id="pick"></select></label><div id="forced"></div>
 <div id="stops"></div><div id="hours"></div></div>

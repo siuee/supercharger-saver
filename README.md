@@ -81,3 +81,9 @@ The importer uses station last_checked, never the API build date, and rejects in
 The production SEO workflow checks live HTML, canonical URLs, robots, sitemap entries and structured data daily at 13:43 UTC. To enable its optional Google report, enable Search Console API on a dedicated Google Cloud project, give the service account read access to the URL-prefix property https://supercharger-saver.vercel.app/ and store its JSON as the repository Actions secret SEARCH_CONSOLE_READER. Use a restricted account with no other permissions. Never commit the key. The workflow uses only the read-only scope. View the report in the Actions job summary.
 
 The Other fast chargers workflow refreshes a separate public DC index at 10:37 UTC. It accepts unrestricted public listings only and excludes Tesla networks, old free promotions and ambiguous price estimates from Tesla recommendations. Source data is attributed in the nearby panel. The last successful snapshot is retained if the upstream API is unavailable.
+
+### Trip planner motion
+
+The homepage and trip planner share an original SVG landscape and EV. The car moves during route processing and stop cards appear in order. Complete single-currency estimates load [Number Flow](https://21st.dev/@barvian/components/number-flow) on demand. Reduced motion and loading failures keep the formatted total readable. Partial prices retain their unpriced energy warning.
+
+The guide cards and stop transitions adapt the [Spotlight Card](https://21st.dev/@infiniterraetincelle/components/spotlight-card) and [Avara Animated List](https://21st.dev/@algorizetech/components/avara-animated-list) patterns using native CSS. The browser module in `public/vendor` bundles `number-flow@0.6.2` with esbuild using `--bundle --minify --format=esm`. Keep the bundled licenses with it when updating.

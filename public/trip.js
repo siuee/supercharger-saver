@@ -1,4 +1,4 @@
-import {saveControl} from './favorite-data.js';
+import { saveControl } from "./favorite-data.js";
 import { centerMarker, enableCards } from "./focus-map.js";
 const markers = new Map();
 import { teslaMapUrl } from "./logic.js";
@@ -19,7 +19,10 @@ const button = (host, text, fn) => {
   b.onclick = fn;
   return b;
 };
-const status = (t) => ($("#status").textContent = t);
+const status = (t, busy = false) => {
+  $("#status").textContent = t;
+  $("#trip").classList.toggle("routing", busy);
+};
 const local = (d) =>
   new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const stamp = (ms, timeZone) =>
@@ -187,7 +190,7 @@ $("#trip").onsubmit = async (e) => {
     const points = [],
       labels = [];
     for (const name of names) {
-      status("Finding " + name + "…");
+      status("Finding " + name + "…", true);
       if (!found.has(name)) {
         const result = await json("/api/search?q=" + encodeURIComponent(name));
         if (version !== revision) return;
@@ -207,7 +210,7 @@ $("#trip").onsubmit = async (e) => {
       points: points.join(";"),
       type: $("#type").value,
     }).toString();
-    status("Routing and checking Supercharger schedules…");
+    status("Routing and checking Supercharger schedules…", true);
     if (query !== cacheKey || Date.now() - data.loaded > 300000) {
       const result = await json("/api/trip?" + query);
       if (version !== revision) return;
@@ -233,7 +236,7 @@ function toggle(key) {
 }
 function optimize() {
   worker?.terminate();
-  status("Comparing stops and departure times…");
+  status("Comparing stops and departure times…", true);
   options = {
     battery: num("battery"),
     minCharge: num("minimum"),
@@ -278,6 +281,7 @@ function optimize() {
       lastPlan
         ? "Checking the next 24 departure hours…"
         : "Try a higher starting charge, a wider corridor or Any amount for minimum top-up.",
+      Boolean(lastPlan),
     );
   };
   worker.postMessage({ data, options, departure });
@@ -288,6 +292,32 @@ const cash = (n, c, unitRate = false) =>
     currency: c,
     ...(unitRate ? { minimumFractionDigits: 2, maximumFractionDigits: 4 } : {}),
   }).format(n);
+async function rollPrice(host, currency, amount) {
+  host.classList.add("trip-total");
+  const finalValue = cash(amount, currency) + " " + currency;
+  host.textContent = "Estimated charging";
+  const value = make("span", finalValue, host);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try {
+    await import("./vendor/number-flow.js");
+    if (!host.isConnected) return;
+    const price = document.createElement("number-flow");
+    price.format = { style: "currency", currency };
+    value.className = "trip-accessible";
+    const visual = make("span", "", host);
+    visual.setAttribute("aria-hidden", "true");
+    visual.append(price, " " + currency);
+    price.update(0);
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    if (host.isConnected) price.update(amount);
+  } catch {
+    host.textContent = "Estimated charging";
+    make("span", finalValue, host);
+  }
+}
+
 function display(plan, mixed, wider, alternative) {
   $("#results").hidden = false;
   const summary = $("#summary"),
@@ -335,7 +365,7 @@ function display(plan, mixed, wider, alternative) {
     const amounts = [...totals]
       .map(([c, v]) => cash(v, c) + " " + c)
       .join(" + ");
-    make(
+    const estimate = make(
       "p",
       !visits.length
         ? "No charging needed on the way."
@@ -346,6 +376,8 @@ function display(plan, mixed, wider, alternative) {
               : ""),
       summary,
     );
+    if (!plan.unknown && totals.size === 1)
+      rollPrice(estimate, ...totals.entries().next().value);
     make(
       "p",
       "Arrive " +
@@ -395,6 +427,10 @@ function display(plan, mixed, wider, alternative) {
       );
     visits.forEach(({ site, rate, add, wait, arrival, before, after }, i) => {
       const card = make("article", "", stops);
+      card.style.setProperty(
+        "--delay",
+        Math.min(stops.childElementCount - 1, 5) * 60 + "ms",
+      );
       const heading = make("h3", "", card);
       const focus = button(heading, i + 1 + ". " + site.name, () => {});
       focus.className = "locate-card";
@@ -437,7 +473,7 @@ function display(plan, mixed, wider, alternative) {
         );
       const actions = make("div", "", card);
       actions.className = "link-row";
-      actions.insertAdjacentHTML("beforeend",saveControl(site));
+      actions.insertAdjacentHTML("beforeend", saveControl(site));
       const a = make("a", "Station details", actions);
       a.href = "/station/" + encodeURIComponent(site.id);
       const link = make("a", "Google Maps directions ↗", actions);

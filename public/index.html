@@ -107,7 +107,6 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 :root{
@@ -302,19 +301,11 @@ h2{font:700 22px/1.1 Outfit,system-ui;margin:0;letter-spacing:-.03em}
   height:355px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
   background:var(--soft);position:relative;box-shadow:var(--shadow);
 }
-#map{height:100%;z-index:1}
-.map-label{
-  position:absolute;top:14px;left:14px;z-index:500;
-  background:rgba(255,255,255,.92);padding:8px 12px;border-radius:999px;
-  border:1px solid var(--line);font-size:11px;font-weight:700;pointer-events:none;
-}
+#map{height:calc(100% - 48px)}
+.mapbar{display:flex;align-items:center;height:48px;padding:0 12px;gap:10px;font-size:12px;white-space:nowrap}
+.mapbar select{min-width:0;flex:1;border:none;background:transparent;font:inherit;color:inherit}
 .map-fallback{padding:80px 30px;line-height:1.8;text-align:center;color:var(--muted)}
-.marker{
-  border:1px solid var(--line);background:var(--ink);color:var(--mint);border-radius:10px;
-  padding:5px 9px;font:700 12px 'Plus Jakarta Sans',sans-serif;box-shadow:0 6px 16px rgba(10,10,10,.18);
-  white-space:nowrap;width:max-content!important;height:auto!important;
-}
-.map-you{background:var(--mint);border:3px solid white;border-radius:50%;box-shadow:0 0 0 6px rgba(81,240,168,.25)}
+
 
 .insight{
   background:var(--ink);border-radius:var(--radius);padding:24px;color:#fff;margin-top:16px;
@@ -559,8 +550,8 @@ body.modal-open{overflow:hidden;touch-action:none}
     </section>
     <aside class="aside">
       <div class="mapwrap">
-        <div id="map"><div class="map-fallback">Loading your neighborhood map…</div></div>
-        <div class="map-label">◎ Nearby Superchargers</div>
+        <div class="mapbar"><select id="mapStation" aria-label="Station on Google Maps"></select><a id="googleOpen" target="_blank" rel="noreferrer" hidden>Google Maps ↗</a></div>
+        <div id="map"></div>
       </div>
       <div class="insight">
         <div class="eyebrow">◷ THE CHARGE WINDOW</div>
@@ -608,7 +599,6 @@ body.modal-open{overflow:hidden;touch-action:none}
   <div class="modalhead"><h2 id="modalTitle"></h2><button class="close" aria-label="Close dialog">×</button></div>
   <div id="modalBody"></div>
 </dialog>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

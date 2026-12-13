@@ -23,7 +23,7 @@ function panel(book,title){
 function card(s){
  for(const book of books(s))book.id=s.id;
  const rates=panel(s.books.member,'Tesla')+panel(s.books.public,'Non-member')+panel(s.books.subscription,'Other EV member');
- return '<article><div class="line"><h2>'+esc(s.name)+'</h2><a target="_blank" rel="noreferrer" href="'+esc(teslaMapUrl(s.id))+'">Tesla ↗</a></div>'+
+ return '<article><div class="line"><h2>'+esc(s.name)+'</h2><a target="_blank" rel="noreferrer" href="'+esc(teslaMapUrl(s.id))+'">Tesla ↗</a><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(s.lat+','+s.lng)+'">Google Maps ↗</a></div>'+
  '<small>'+esc([s.address,s.country].filter(Boolean).join(' · '))+'</small>'+
  (rates?'<div class="prices">'+rates+'</div>':'<p class="muted">No saved rate available</p>')+'</article>';
 }

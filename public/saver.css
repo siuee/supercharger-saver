@@ -189,3 +189,11 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 .calc h2:first-child{margin-top:0}.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}
 .inputs label{font-size:14px;font-weight:600}.inputs input,.inputs select{display:block;width:100%;border:1px solid #bdd1c6;border-radius:10px;padding:10px;height:46px;margin-top:5px}
 #cost{background:#123b32;color:#cbfa73;padding:14px;border-radius:12px;font-weight:650}
+
+.other{border:1px solid #c9ded3;border-radius:14px;background:#edf6f0;margin:0 0 12px;padding:0 14px}
+.other summary{padding:13px 0;min-height:48px;color:var(--brand);font-size:14px}
+.other summary span{float:right;font-size:12px;font-weight:500;color:var(--muted)}
+.other[open]{padding-bottom:14px}.other article{margin:10px 0;padding:14px;background:white;border-radius:12px;overflow-wrap:anywhere}
+.other article p{margin:5px 0;font-size:14px}.other article a{display:inline-flex;align-items:center;min-height:42px;font-size:14px}
+.other article h3{font-size:16px}
+@media(max-width:410px){.other summary span{display:none}}

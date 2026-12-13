@@ -17,3 +17,26 @@ test('preserve nearest list and merge overlapping sources',()=>{
  assert.equal(tilesFor([key],{lat:-2,lng:179.99},10).length,1);
  assert.equal(tilesFor([key],s,10).length,0);
 });
+
+import handler from '../api/alternatives.js';
+test('nearby request validation rejects unsupported filters and missing coordinates before DB use',async()=>{
+ for(const params of ['','lat=33&lng=80&radius=11','lat=91&lng=20&radius=10','lat=0&lng=2&radius=50&power=900','lat=&lng=1&radius=50']){
+  const res={setHeader(){},end(body){this.message=JSON.parse(body)}};
+  await handler({method:'GET',url:'/api/alternatives?'+params},res);
+  assert.equal(res.statusCode,400);
+  assert.ok(res.message.error);
+ }
+});
+test('tile selection covers latitude boundaries and worldwide radius limits',()=>{
+ for(const lat of [-89.5,-65,-1.99,0,42,71,89.5]){
+  for(const lng of [-179.99,0,26,179.99]){
+   for(const radius of [10,25,50,100]){
+    const center={lat,lng};
+    const points=Array.from({length:36},(_,i)=>({lat:Math.min(90,Math.max(-90,lat+Math.sin(i)*radius/72)),lng:(lng+540+Math.cos(i)*radius/72)%360-180}));
+    const keys=points.map(grid);
+    const selected=tilesFor(keys,center,radius);
+    for(const point of points)assert.ok(selected.includes(grid(point)));
+   }
+  }
+ }
+});

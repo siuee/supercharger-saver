@@ -2,6 +2,16 @@
 
 Compare Tesla Find Us per-kWh schedules near a location now and over the next 24 hours. No localhost / Tampermonkey dependency for visitors.
 
+## Long-distance estimates
+
+Open [the trip planner](https://supercharger-saver.vercel.app/trip.html) from **Plan your charging stop**. Try `Irving, TX to Austin, TX`, set starting charge, then compare cost and time. The first place match is used. Check the displayed route and use coordinates for ambiguous names.
+
+The server sends coordinates to OSRM and projects the catalog onto each leg. Set TRIP_ROUTER to your own OSRM base URL for higher traffic. The public endpoint is best effort. No route history is stored in the app database. Recent places are an optional browser preference.
+
+A web worker compares reachable charge levels with a reserve, detour estimates and station-local prices. It checks 24 hourly departures for comparable priced trips. This is a bounded estimate. Verify range, road access and actual rates in the vehicle. Missing rates stay unpriced and older observations require opt-in. Model presets are editable estimates.
+
+Nearby mileage examples use 26 and 29 kWh per 100 miles for 2024 Model 3 and Y Long Range AWD respectively, from the [EPA fuel economy guide](https://www.fueleconomy.gov/feg/pdfs/guides/feg2024.pdf). Consumption varies with configuration and conditions.
+
 ## Data flow
 
 GitHub Actions refreshes worldwide locations and queue membership daily at 11:27 UTC. Scheduled price imports require an authorized source. A failed fetch preserves the last successful record. The job stops on HTTP 401, 403, 429 or repeated errors. No paid services are invoked by the daily workflow.

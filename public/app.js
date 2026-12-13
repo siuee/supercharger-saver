@@ -214,7 +214,16 @@ $('#locate').onclick=()=>{
     statusLine.textContent='Could not access location. Enter your city or ZIP instead.';
   },{timeout:12000,maximumAge:120000});
 };
-$('#radius').onchange=load;$('#power').onchange=()=>{render();loadAlternatives();};$('#rateType').onchange=render;$('#energy').oninput=()=>{if($('#energy').checkValidity())render();};document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;limit=15;document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});render();});$('#more').onclick=()=>{limit+=100;render();};
+$('#radius').onchange=load;$('#power').onchange=()=>{render();loadAlternatives();};$('#rateType').onchange=render;const charge=$('#energy');
+function mileage(){
+ const n=charge.valueAsNumber;
+ $('#mileage').textContent=charge.validity.valid?n+' kWh is roughly '+Math.round(n*100/26)+' miles in a Model 3 or '+Math.round(n*100/29)+' miles in a Model Y.':'Enter 1 to 200 whole kWh.';
+}
+mileage();
+charge.oninput=()=>{mileage();if(charge.validity.valid)render()};
+charge.onchange=()=>{if(!charge.validity.valid){charge.value=40;mileage();render()}};
+for(const [id,delta] of [['#less',-5],['#plus',5]])$(id).onclick=()=>{charge.value=Math.min(200,Math.max(1,(charge.valueAsNumber||40)+delta));charge.oninput()};
+document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;limit=15;document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});render();});$('#more').onclick=()=>{limit+=100;render();};
 let overview, pins, boundsKey='';
 function pinRate(s){
   const schedule=s.e||s.saved;

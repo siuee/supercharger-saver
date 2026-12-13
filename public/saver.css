@@ -199,3 +199,14 @@ table{border-collapse:collapse;width:100%;text-align:left;margin:16px 0}td,th{pa
 @media(max-width:410px){.other summary span{display:none}}
 
 .other-pages{display:flex;justify-content:space-between;gap:16px}.other-pages button{min-width:80px}
+
+.insight .energy{display:grid;justify-content:stretch;gap:8px;margin-top:12px}
+.energy label{font-weight:650}.energy small{font-size:12px;line-height:1.5;color:var(--muted)}
+.charge-step{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px}
+.charge-step button{background:white;color:var(--brand);font-size:23px;min-width:44px;height:44px;border:1px solid var(--line);border-radius:10px}
+.energy .charge-step input{appearance:textfield;-moz-appearance:textfield;flex:1;width:0;min-width:52px;padding:6px 0;height:44px;font-size:20px;font-weight:700;text-align:center;background:white;color:var(--ink)}
+#energy::-webkit-inner-spin-button,#energy::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.charge-step span{margin-right:6px}#mileage{display:block;color:var(--ink);font-weight:600}
+.trip-link{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-weight:700}
+
+.charge-step button:hover{text-decoration:none}

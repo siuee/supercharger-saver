@@ -200,7 +200,9 @@
         <button id="explain">Understand the prices →</button>
         <div class="energy">
           <label for="energy">Your estimated charge</label>
-          <span><input id="energy" type="number" inputmode="numeric" min="1" max="200" step="1" value="40" aria-label="Estimated energy in kWh"> kWh</span>
+          <div class="charge-step"><button type="button" id="less" aria-label="Decrease charge by 5 kWh">−</button><input id="energy" type="number" inputmode="numeric" min="1" max="200" step="1" required value="40" aria-describedby="mileage"><span>kWh</span><button type="button" id="plus" aria-label="Increase charge by 5 kWh">+</button></div>
+          <div class="small">A kilowatt-hour (kWh) measures energy. <output id="mileage" for="energy"></output></div>
+          <small>2024 Long Range AWD examples · <a href="https://www.fueleconomy.gov/feg/pdfs/guides/feg2024.pdf">EPA combined ratings</a>. Weather and speed affect range.</small>
         </div>
       </div>
       <div class="footnote">Distances are straight-line estimates, not driving distance. Stall counts are installed capacity, not live availability. Check access and pricing before you drive.</div>
@@ -210,6 +212,7 @@
   <section class="sources"><button id="scoutHelp">How prices refresh ↗</button><p id="syncStatus" role="status"></p><button id="aboutMobile">How to compare rates ↗</button></section>
   <p><a href="/superchargers">Browse Superchargers by country and city →</a></p>
   <section class="seo"><h2>Plan your charging stop</h2>
+   <a class="trip-link" href="/trip.html">Long-distance charging estimate →</a>
    <p><a href="/guides/charging-cost.html">Calculate charging costs</a> · <a href="/guides/cheapest-time.html">Choose the cheapest time</a> · <a href="/guides/reading-rates.html">Understand price labels</a></p>
   </section>
   <section class="seo" aria-labelledby="seo-heading">

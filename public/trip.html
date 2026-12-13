@@ -18,10 +18,11 @@
 <form id="trip"><fieldset id="controls" disabled><legend class="trip-accessible">Trip details</legend>
 <div class="dashboard">
 <section class="journey"><h2>Your route</h2>
+<p class="route-tip">Choose your locations to see your charging plan automatically.</p>
 <div id="places"><label>From<input required placeholder="Starting city or address" maxlength="180"></label><label>To<input required placeholder="Destination" maxlength="180"></label></div>
 <div class="row"><button type="button" id="swap"><span aria-hidden="true">⇅</span> Swap</button><button type="button" id="add">+ Add stop</button><label><input type="checkbox" id="round"> Round trip</label></div>
 <output id="roadMiles" aria-live="polite"></output>
-<div class="pair"><label>Quick plan<input id="quick" placeholder="Dallas to Austin" maxlength="400"></label><button type="button" id="parse">Fill route</button></div>
+
 <label class="leave">Departure · local time<input type="datetime-local" id="when" required></label>
 </section>
 <section class="vehicle">

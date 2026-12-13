@@ -3,7 +3,6 @@ import { saveControl } from "./favorite-data.js";
 import { centerMarker, enableCards } from "./focus-map.js";
 const markers = new Map();
 import { teslaMapUrl } from "./logic.js";
-import { parseTrip } from "./route.js";
 import { candidates } from "./optimizer.js";
 const $ = (s) => document.querySelector(s),
   num = (id) => Number($("#" + id).value);
@@ -93,7 +92,7 @@ function invalidate() {
   status("");
 }
 $("#trip").oninput = (e) => {
-  if (!["quick", "remember"].includes(e.target.id)) invalidate();
+  if (e.target.id !== "remember") invalidate();
 };
 $("#trip").addEventListener(
   "invalid",
@@ -102,21 +101,6 @@ $("#trip").addEventListener(
   },
   true,
 );
-$("#parse").onclick = () => {
-  const names = parseTrip($("#quick").value);
-  invalidate();
-  if (!names || names.length > 6)
-    return status("Try Dallas to Houston via Austin. Use at most six places.");
-  places(names);
-  $("#quick").value = "";
-};
-$("#quick").onkeydown = (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    $("#parse").click();
-    if (!$("#quick").value) $("#trip").requestSubmit();
-  }
-};
 $("#add").onclick = () => {
   invalidate();
   const v = inputs().map((i) => i.value);
@@ -185,9 +169,21 @@ function bindPlaces() {
     suggest(input, index, (point) => {
       found.set(point.name, point);
       invalidate();
-      preview();
+      if (inputs().every((field) => field.value.trim().length >= 2)) {
+        input.blur();
+        $("#trip").requestSubmit();
+      }
     });
     input.addEventListener("input", preview);
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.defaultPrevented || event.isComposing)
+        return;
+      const empty = inputs().find((field) => !field.value.trim());
+      if (empty) {
+        event.preventDefault();
+        empty.focus();
+      }
+    });
   });
 }
 function routeQuery(points) {
@@ -240,16 +236,8 @@ async function preview() {
 bindPlaces();
 $("#round").addEventListener("change", preview);
 $("#type").addEventListener("change", preview);
-$("#quick").oninput = () => {
-  inputs().forEach((el) => (el.required = !$("#quick").value.trim()));
-};
-
 $("#trip").onsubmit = async (e) => {
   e.preventDefault();
-  if ($("#quick").value.trim()) {
-    $("#parse").click();
-    if ($("#quick").value) return;
-  }
   invalidate();
   ++previewId;
   $("#roadMiles").textContent = "";
@@ -262,6 +250,9 @@ $("#trip").onsubmit = async (e) => {
       "Start at or above your reserve and set the charge limit higher than the reserve.",
     );
   $("#go").disabled = true;
+  const loading = setTimeout(() => {
+    if (version === revision && $("#results").hidden) revealPlan($("#status"));
+  }, 250);
   try {
     const points = [],
       labels = [];
@@ -292,6 +283,7 @@ $("#trip").onsubmit = async (e) => {
     if (version === revision)
       status(error.message + " Check your locations and retry.");
   } finally {
+    clearTimeout(loading);
     if (version === revision) $("#go").disabled = false;
   }
 };
@@ -299,6 +291,14 @@ function toggle(key) {
   if (data.pins.includes(key)) data.pins = data.pins.filter((k) => k !== key);
   else data.pins.push(key);
   optimize();
+}
+function revealPlan(target) {
+  target.scrollIntoView({
+    block: "start",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
 }
 function optimize(reveal = false) {
   worker?.terminate();
@@ -346,12 +346,7 @@ function optimize(reveal = false) {
     if (reveal) {
       const title = $("#planTitle");
       title.focus({ preventScroll: true });
-      title.scrollIntoView({
-        block: "start",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
+      revealPlan(title);
     }
     status(
       lastPlan

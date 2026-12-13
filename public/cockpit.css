@@ -132,7 +132,6 @@
   border: 0;
 }
 #trip .row button,
-#parse,
 #places button {
   border: 0;
   border-radius: 24px;
@@ -143,19 +142,7 @@
 #trip .row label {
   margin-left: auto;
 }
-#trip .pair {
-  background: none;
-  padding: 0;
-  margin: 10px 0 14px;
-  gap: 8px;
-}
-#trip #parse {
-  min-height: 46px;
-  background: #123b32;
-  color: white;
-  border-radius: 13px;
-}
-#trip :is(#quick, #when) {
+#trip #when {
   border: 1px solid #d1dfda;
   border-radius: 13px;
 }
@@ -461,3 +448,6 @@
 #planTitle {
   scroll-margin-top: 110px;
 }
+
+#status {scroll-margin-top:170px}
+.journey .route-tip {font-size:14px;color:var(--muted);margin:0 0 12px}

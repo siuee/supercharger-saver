@@ -135,12 +135,6 @@
   font-weight: 750;
   letter-spacing: -0.03em;
 }
-#trip .pair {
-  background: #edf6f1;
-  border-radius: 14px;
-  padding: 12px;
-  margin-top: 4px;
-}
 #trip .row {
   padding-bottom: 16px;
   border-bottom: 1px solid #dde9e3;
@@ -225,13 +219,6 @@
   }
   .drive-banner p {
     font-size: 15px;
-  }
-  #trip .pair {
-    padding: 8px;
-    gap: 6px;
-  }
-  #trip .pair input {
-    padding: 8px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

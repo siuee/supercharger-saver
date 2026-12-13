@@ -1,3 +1,4 @@
+import {rebuild} from '../lib/browse.js';
 import {download,prepare} from '../lib/price-api.js';
 import {getSyncState,sql} from '../lib/db.js';
 
@@ -34,6 +35,7 @@ const results=await q.transaction(commands);
 if(results.at(-1)[0].matched!==entries.length)throw Error('Database coverage verification failed');
 console.log('Verified database timestamps:',entries.length);
 console.log(report,skipped.slice(0,8));
+await rebuild(new Map(rows.map(s=>[s.id,{city:s.city}])));
 
 if(process.env.GITHUB_ACTIONS==='true'){
  for(let attempt=0;attempt<8;attempt++){

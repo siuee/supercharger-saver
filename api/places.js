@@ -15,6 +15,8 @@ export default async function places(req,res){
    res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=3600');
    return res.end(req.method==='HEAD'?undefined:locationsXml(tree,path==='/stations.xml'));
   }
+  const canonical=path.replace(/^\/superchargers\/united-states(?=\/|$)/,'/superchargers/usa').replace(/^\/superchargers\/czech-republic(?=\/|$)/,'/superchargers/czechia');
+  if(canonical!==path&&tree.nodes.has(canonical)){res.statusCode=308;res.setHeader('Location',encodeURI(canonical));return res.end()}
   if(!node){res.statusCode=404;return res.end('<a href="/superchargers">Browse all Superchargers</a>');}
   const rows=node.station||node.kind==='city'?await hydrate(node.rows.slice(0,12)):[];
   const html=placePage(tree,node,rows);

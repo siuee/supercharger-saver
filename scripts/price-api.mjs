@@ -6,7 +6,10 @@ const catalog=await getSyncState('station_catalog');
 const {entries,extra,skipped}=prepare(rows,catalog.stations);
 const previous=await getSyncState('price-api-report');
 if(entries.length<Math.max(1,rows.length*.95,(previous?.imported||0)*.9))throw Error('Unexpected coverage drop. Previous data retained.');
-const report={checkedAt:new Date().toISOString(),built,total:rows.length,imported:entries.length,
+if(previous?.built&&Date.parse(previous.built)>Date.parse(built))throw Error('Older snapshot rejected');
+const recent=entries.filter(x=>Date.now()-Date.parse(x.value.updated)<86400000).length;
+if(!recent)console.warn('::warning::No source observations in the last 24 hours. Retaining original timestamps.');
+const report={recent,checkedAt:new Date().toISOString(),built,total:rows.length,imported:entries.length,
  extra:extra.length,skipped:skipped.length,newest:entries.map(x=>x.value.updated).sort().at(-1)};
 const q=sql();
 const commands=[];

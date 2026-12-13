@@ -90,8 +90,10 @@ function drawOverview(rows){
   for(const s of rows){
     const [kind,label]=pinRate(s);
     const title=s.name+' · '+(kind==='old'?'Saved rate ':kind==='none'?'Unavailable ':'Current rate ')+label;
+    const book=s.p||s.history?.[currentType()]||s.prices?.[currentType()];
+    const checked=book?.updated?'<br>'+esc(freshnessLabel(s,book)):'';
     L.marker(s,{title,alt:title,riseOnHover:true,icon:L.divIcon({className:'pin '+kind,html:esc(label),iconSize:[Math.max(44,label.length*7+8),23]})})
-      .bindTooltip(esc(s.name)+'<br>'+esc(title.slice(s.name.length+3))+(kind==='none'?'':' / kWh')).on('click',()=>details(s.id)).addTo(pins);
+      .bindTooltip(esc(s.name)+'<br>'+esc(title.slice(s.name.length+3))+(kind==='none'?'':' / kWh')+checked).on('click',()=>details(s.id)).addTo(pins);
   }
   positionPins();
 }
@@ -126,7 +128,7 @@ function positionPins(){
 $('#mapMode').onclick=()=>{boundsKey='';drawMap(ranked());};
 function drawMap(a){
   const rows=a.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng));
-  $('#mapKey').textContent=rows.length+' stops · Now / kWh · ~ saved · — unknown';
+  $('#mapKey').textContent=rows.length+' stops · Green: now / kWh · Orange: saved · — unknown';
   drawOverview(rows);
 }
 $('#mapToggle').onclick=()=>{const visible=$('.mapwrap').classList.toggle('show');$('#mapToggle').textContent=visible?'Hide map':'Show map';if(visible)drawMap(ranked());};

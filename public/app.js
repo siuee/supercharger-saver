@@ -1,6 +1,6 @@
-import {distance,evaluate,compareEarliest,teslaMapUrl,ageLabel} from '/logic.js';
+import {minuteAt,rateAt,distance,evaluate,compareEarliest,teslaMapUrl,ageLabel} from '/logic.js';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let center={lat:32.814,lng:-96.9489},stations=[],sort='now',limit=100,request=0,checking=0,checked=0,priceTotal=0,mapViewKey='';
+let center={lat:32.814,lng:-96.9489},stations=[],sort='now',limit=100,request=0,checking=0,checked=0,priceTotal=0;
 const money=(n,c='USD')=>n==null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:c,minimumFractionDigits:2,maximumFractionDigits:4}).format(n);
 const currentType=()=>$('#rateType').value;
 const zoneTime=(d,z)=>new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',minute:'2-digit',timeZoneName:'short',month:'short',day:'numeric'}).format(d);
@@ -57,34 +57,79 @@ $('#search').onsubmit=async e=>{e.preventDefault();$('#searchBtn').disabled=true
 function selectLocation(p){center={lat:Number(p.lat),lng:Number(p.lng)};$('#location').value=p.name;$('#suggestions').innerHTML='';load();}
 $('#locate').onclick=()=>{if(!navigator.geolocation){$('#status').textContent='Geolocation is unavailable. Enter a city or address.';return;}$('#locate').disabled=true;$('#status').textContent='Waiting for location permission…';navigator.geolocation.getCurrentPosition(p=>{$('#locate').disabled=false;selectLocation({lat:p.coords.latitude,lng:p.coords.longitude,name:'My current location'});},e=>{$('#locate').disabled=false;$('#status').textContent=e.code===1?'Location permission was denied. Enter your city or ZIP code instead.':'Could not determine your location. Enter your city or ZIP code instead.';},{timeout:12000,maximumAge:120000});};
 $('#radius').onchange=load;$('#power').onchange=render;$('#rateType').onchange=render;$('#energy').oninput=()=>{if($('#energy').checkValidity())render();};document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});render();});$('#more').onclick=()=>{limit+=100;render();};
-function drawMap(a){
-  const pick=$('#mapStation'), panel=$('#map'), link=$('#googleOpen');
-  const previous=pick.value;
-  const rows=a.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng));
-  pick.replaceChildren(...rows.map(s=>{
-    const rate=s.e?money(s.e[sort==='later'||sort==='earliest'?'low':'current'],s.p.currency)+' · ':'';
-    return new Option(rate+s.name,s.id);
-  }));
-  if(rows.some(s=>String(s.id)===previous)) pick.value=previous;
-  pick.disabled=link.hidden=!rows.length;
-  pick.onchange=()=>{
-    const s=rows[pick.selectedIndex];
-    if(!s){panel.textContent='No nearby stations to map.';mapViewKey='';return;}
-    const point=s.lat+','+s.lng;
-    if(point===mapViewKey)return;
-    mapViewKey=point;
-    link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(point);
-    const frame=document.createElement('iframe');
-    frame.title='Google Maps · '+s.name;
-    frame.loading='lazy';
-    frame.referrerPolicy='no-referrer';
-    frame.style.cssText='width:100%;height:100%;border:0';
-    frame.src='https://www.google.com/maps?q='+encodeURIComponent(point)+'&z=15&output=embed';
-    panel.replaceChildren(frame);
-  };
-  pick.onchange();
+let overview, pins, boundsKey='';
+function pinRate(s){
+  if(s.e?.current!=null)return ['',money(s.e.current,s.p.currency)];
+  const b=s.history?.[currentType()]||s.prices?.[currentType()];
+  if(b?.schedule?.length&&b.zone&&!b.reference){
+    const rate=rateAt(b.schedule,minuteAt(new Date(),b.zone));
+    if(rate!=null)return ['old','~'+money(rate,b.currency)];
+  }
+  return ['none','—'];
 }
-$('#mapToggle').onclick=()=>{const visible=$('.mapwrap').classList.toggle('show');$('#mapToggle').textContent=visible?'Hide map':'Show map';};
+function drawOverview(rows){
+  const panel=$('#overview');
+  if(!panel.clientWidth)return;
+  if(!window.L){panel.textContent='Overview unavailable. Use the station list below.';return;}
+  if(!overview){
+    overview=L.map(panel,{scrollWheelZoom:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19
+    }).addTo(overview);
+    pins=L.layerGroup().addTo(overview);
+    overview.on('zoomend',positionPins);
+  }
+  overview.invalidateSize();
+  pins.clearLayers();
+  const key=[center.lat,center.lng,$('#radius').value,...rows.map(s=>s.id).sort()].join(',');
+  if(key!==boundsKey){
+    overview.fitBounds([center,...rows],{padding:[40,34],maxZoom:14,animate:false});
+    boundsKey=key;
+  }
+  L.circleMarker(center,{radius:6,color:'white',fillColor:'#2563eb',fillOpacity:1}).bindTooltip('Search center').addTo(pins);
+  for(const s of rows){
+    const [kind,label]=pinRate(s);
+    const title=s.name+' · '+(kind==='old'?'Saved rate ':kind==='none'?'Unavailable ':'Current rate ')+label;
+    L.marker(s,{title,alt:title,riseOnHover:true,icon:L.divIcon({className:'pin '+kind,html:esc(label),iconSize:[Math.max(44,label.length*7+8),23]})})
+      .bindTooltip(esc(s.name)+'<br>'+esc(title.slice(s.name.length+3))+(kind==='none'?'':' / kWh')).on('click',()=>details(s.id)).addTo(pins);
+  }
+  positionPins();
+}
+// Prefer the closest free position to the station, with a line back to its coordinates.
+const offsets=[];
+for(let x=-108;x<=108;x+=18)for(let y=-125;y<=125;y+=25)offsets.push([x,y]);
+offsets.sort(([x,y],[a,b])=>x*x+y*y-a*a-b*b);
+function positionPins(){
+  const used=[];
+  for(const m of pins.getLayers()){
+    if(!(m instanceof L.Marker))continue;
+    const el=m.getElement(), p=overview.latLngToContainerPoint(m.getLatLng()), w=el.offsetWidth;
+    let x=0,y=0;
+    const size=overview.getSize();
+    for(const [dx,dy] of offsets){
+      if(p.y+dy<13||p.y+dy>size.y-13||p.x+dx<w/2||p.x+dx>size.x-w/2)continue;
+      if(used.every(q=>Math.abs(q.x-p.x-dx)>=(w+q.w)/2+2||Math.abs(q.y-p.y-dy)>=25)){x=dx;y=dy;break;}
+    }
+    used.push({x:p.x+x,y:p.y+y,w});
+    el.style.marginTop=(y-11)+'px';
+    el.style.marginLeft=(x-w/2)+'px';
+    el.replaceChildren(el.firstChild);
+    if(x||y){
+      const line=document.createElement('span');
+      const length=Math.hypot(x,y);
+      const edge=Math.min(Math.abs(w/2*length/x),Math.abs(11*length/y));
+      line.style.cssText='position:absolute;pointer-events:none;border-top:1px solid #263936;transform-origin:left;left:calc(50% - '+x+'px);top:calc(50% - '+y+'px);width:'+(length-edge)+'px;transform:rotate('+Math.atan2(y,x)+'rad)';
+      el.append(line);
+    }
+  }
+}
+$('#mapMode').onclick=()=>{boundsKey='';drawMap(ranked());};
+function drawMap(a){
+  const rows=a.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng));
+  $('#mapKey').textContent=rows.length+' stops · Now / kWh · ~ saved · — unknown';
+  drawOverview(rows);
+}
+$('#mapToggle').onclick=()=>{const visible=$('.mapwrap').classList.toggle('show');$('#mapToggle').textContent=visible?'Hide map':'Show map';if(visible)drawMap(ranked());};
 const modalEl=$('#modal');
 function lockScroll(on){document.body.classList.toggle('modal-open',!!on);}
 function modal(title,body){

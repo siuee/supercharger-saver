@@ -259,7 +259,7 @@ function drawOverview(rows){
   if(!panel.clientWidth)return;
   if(!window.L){panel.textContent='Overview unavailable. Use the station list below.';return;}
   if(!overview){
-    overview=L.map(panel,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
+    overview=L.map(panel,{scrollWheelZoom:true,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
       attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19
     }).addTo(overview);

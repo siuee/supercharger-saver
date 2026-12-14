@@ -95,3 +95,9 @@ test("trip entry uses location fields without a separate quick plan", () => {
   assert.match(page, /id="places"/);
   assert.match(page, /id="planTitle"/);
 });
+
+test("nearby and trip maps handle desktop wheel zoom at the pointer", () => {
+  for (const script of ["app.js", "trip.js"]) {
+    assert.match(asset(script), /L\.map\([^,]+,\s*\{\s*scrollWheelZoom:\s*true/);
+  }
+});

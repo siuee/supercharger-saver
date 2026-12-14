@@ -585,7 +585,7 @@ function draw(plan) {
   }
   if (!map) {
     $("#map").replaceChildren();
-    map = L.map("map", { scrollWheelZoom: false });
+    map = L.map("map", { scrollWheelZoom: true });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "© OpenStreetMap contributors",
       maxZoom: 19,

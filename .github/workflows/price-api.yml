@@ -1,8 +1,13 @@
 name: Import worldwide Price API
 on:
   schedule:
-    - cron: '13 12 * * *'
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        type: boolean
+        default: false
+        description: Reimport the published snapshot even if it already matches
 permissions:
   contents: read
 concurrency:
@@ -11,14 +16,19 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+      - name: Check for a new published snapshot
+        id: snapshot
+        if: github.event_name == 'schedule' || !inputs.force
+        run: node scripts/check-price-import.mjs
       - run: npm ci
+        if: inputs.force || steps.snapshot.outputs.ready == 'true'
       - run: node scripts/price-api.mjs
+        if: inputs.force || steps.snapshot.outputs.ready == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

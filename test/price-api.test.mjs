@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepare,convert,download} from '../lib/price-api.js';
+import {prepare,convert,download,shouldImportSnapshot} from '../lib/price-api.js';
 import {officialSnapshot} from '../lib/snapshot.js';
 import {directory} from '../lib/directory.js';
 const hourly_24=Array.from({length:24},(_,i)=>i<8?.2:.45);
@@ -8,6 +8,15 @@ const tesla={hourly_24,same_every_day:true};
 const row={id:'45384',currency:'USD',timezone:'America/Chicago',last_checked:'2026-12-10T06:32:43Z',
  pricing_model:'Time-of-use',latitude:32.9,longitude:-96.9,country_code:'US',prices:{tesla,other_ev:tesla,other_ev_membership:tesla}};
 const now=Date.parse(row.last_checked);
+test('scheduled import compares snapshot instants and retries an unfinished import',()=>{
+ const source={scraped_at:'2026-12-10T05:30:00Z',priced:1};
+ const site={configured:true,priceImport:{built:'2026-12-09T23:30:00-06:00'}};
+ assert.equal(shouldImportSnapshot(source,site,now),false);
+ assert.equal(shouldImportSnapshot(source,{configured:true},now),true);
+ assert.equal(shouldImportSnapshot({...source,scraped_at:'2026-12-10T05:31:00Z'},site,now),true);
+ assert.equal(shouldImportSnapshot({...source,scraped_at:'2026-12-10T05:29:00Z'},site,now),false);
+ assert.throws(()=>shouldImportSnapshot({...source,priced:0},site,now),/invalid snapshot/);
+});
 test('price API maps payer schedules and keeps the observation time',()=>{
  const apiData=convert(row);
  const res=officialSnapshot(row.id,{apiData},now);

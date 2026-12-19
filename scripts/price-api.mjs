@@ -1,6 +1,6 @@
 import {rebuild} from '../lib/browse.js';
 import {download,prepare} from '../lib/price-api.js';
-import {getSyncState,sql} from '../lib/db.js';
+import {getSyncState,setSyncState,sql} from '../lib/db.js';
 
 const {rows,built}=await download();
 const catalog=await getSyncState('station_catalog');
@@ -21,10 +21,8 @@ for(let i=0;i<entries.length;i+=400){
  ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()
  WHERE EXCLUDED.value->>'updated' >= sync_state.value->>'updated' AND EXCLUDED.value<>sync_state.value`);
 }
-for(const [key,data] of [['price-api-extra',extra],['price-api-report',report]]){
- commands.push(q`INSERT INTO sync_state(key,value) VALUES (${key},${JSON.stringify(data)}::jsonb)
+commands.push(q`INSERT INTO sync_state(key,value) VALUES ('price-api-extra',${JSON.stringify(extra)}::jsonb)
  ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()`);
-}
 // Verify every imported station in the same database snapshot as the writes.
 const stamps=JSON.stringify(Object.fromEntries(entries.map(x=>[x.id,x.value.updated])));
 commands.push(q`SELECT count(*)::int AS matched
@@ -34,8 +32,10 @@ commands.push(q`SELECT count(*)::int AS matched
 const results=await q.transaction(commands);
 if(results.at(-1)[0].matched!==entries.length)throw Error('Database coverage verification failed');
 console.log('Verified database timestamps:',entries.length);
-console.log(report,skipped.slice(0,8));
 await rebuild(new Map(rows.map(s=>[s.id,{city:s.city}])));
+report.checkedAt=new Date().toISOString();
+await setSyncState('price-api-report',report);
+console.log(report,skipped.slice(0,8));
 
 if(process.env.GITHUB_ACTIONS==='true'){
  for(let attempt=0;attempt<8;attempt++){

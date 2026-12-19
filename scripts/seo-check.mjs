@@ -12,18 +12,22 @@ async function get(path){
 const urls=xml=>Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
 const pages=urls(await get('/sitemap.xml'));
 const robots=await get('/robots.txt');
-for(const path of ['/sitemap.xml','/locations.xml','/stations.xml'])assert.ok(robots.includes('Sitemap: '+origin+path));
+const index='/sitemap-index.xml';
+assert.ok(robots.includes('Sitemap: '+origin+index));
+const indexXml=await get(index);
+assert.match(indexXml,/<sitemapindex /);
+assert.deepEqual(urls(indexXml),['/sitemap.xml','/locations.xml','/stations.xml'].map(path=>origin+path));
 if(live){
  const redirect=await fetch(origin+'/index.html',{redirect:'manual'});
  assert.equal(redirect.status,308);
  assert.equal(new URL(redirect.headers.get('location'),origin).href,origin+'/');
  const locations=urls(await get('/locations.xml'));
- assert.equal(new Set(locations).size,locations.length);
- assert.ok(locations.every(url=>url.startsWith(origin+'/station/')||url.startsWith(origin+'/superchargers/')));
- const stations=locations.filter(url=>url.includes('/station/'));
+ assert.ok(locations.length>0&&locations.every(url=>url.startsWith(origin+'/superchargers/')));
+ const stations=urls(await get('/stations.xml'));
  assert.ok(stations.length>8000);
- const dedicated=urls(await get('/stations.xml'));
- assert.deepEqual(dedicated.sort(),[...stations].sort(),'Station sitemap differs from location directory');
+ assert.ok(stations.every(url=>url.startsWith(origin+'/station/')));
+ const all=[...pages,...locations,...stations];
+ assert.equal(new Set(all).size,all.length,'Duplicate canonical URL across sitemap files');
  console.log(stations.length,'stations;',locations.length,'geographic URLs');
  pages.push(stations[0],locations.find(u=>u.includes('/superchargers/')&&u.split('/').length>=7),stations.at(-1));
 }

@@ -20,7 +20,9 @@ for(const file of ['index.html','world.html']){
  });
 }
 test('canonical homepage redirect and sitemap discovery',()=>{
- assert.ok(read('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'));
+ assert.ok(read('robots.txt').includes('Sitemap: '+base+'/sitemap-index.xml'));
+ const maps=Array.from(read('sitemap-index.xml').matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
+ assert.deepEqual(maps,['sitemap.xml','locations.xml','stations.xml'].map(file=>base+'/'+file));
  for(const rule of JSON.parse(readFileSync('vercel.json')).headers)assert.deepEqual(Object.keys(rule).sort(),['headers','source']);
  assert.ok(JSON.parse(readFileSync('vercel.json')).redirects.some(r=>r.source==='/index.html'&&r.destination==='/'&&r.permanent));
 });

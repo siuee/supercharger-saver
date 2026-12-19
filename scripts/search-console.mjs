@@ -29,9 +29,10 @@ async function monitor(){
  write('## Google Search Console');
  write(summary?'28 days through '+date(3)+' · '+summary.clicks+' clicks · '+summary.impressions+' impressions':'No search performance rows returned.');
  const maps=(await read('/sitemaps')).sitemap||[];
- for(const file of ['sitemap.xml','locations.xml']){
+ for(const file of ['sitemap-index.xml','sitemap.xml','locations.xml','stations.xml']){
   const row=maps.find(s=>s.path===site+file);
-  if(!row)console.warn('::warning::Search Console has no record for '+file);
+  if(!row&&file==='sitemap-index.xml')console.warn('::warning::Search Console has no record for '+file);
+  else if(!row)continue;
   else{
    write(file+' · errors '+Number(row.errors||0)+' · warnings '+Number(row.warnings||0));
    if(Number(row.errors)>0)process.exitCode=1;

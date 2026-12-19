@@ -27,9 +27,13 @@ import {locationsXml,structured} from '../lib/places.js';
 test('sitemap, breadcrumbs and geography derive from the same tree',()=>{
  const xml=locationsXml(tree);
  assert.ok(xml.includes('?>'+String.fromCharCode(10)+'<urlset'));
- assert.equal(xml.split('<loc>').length-1,tree.nodes.size-1);
+ const stations=locationsXml(tree,true);
+ assert.equal(xml.split('<loc>').length+stations.split('<loc>').length-2,tree.nodes.size-1);
  for(const n of tree.nodes.values()){
-  if(n.parent)assert.ok(xml.includes(encodeURI(n.path)+'</loc>'));
+  if(n.parent){
+   assert.ok((n.station?stations:xml).includes(encodeURI(n.path)+'</loc>'));
+   assert.ok(!(n.station?xml:stations).includes(encodeURI(n.path)+'</loc>'));
+  }
   const html=placePage(tree,n,n.station?n.rows:[]);
   const graph=JSON.parse(html.split('application/ld+json">')[1].split('</script>')[0])['@graph'];
   assert.equal(graph[0].itemListElement.at(-1).item,'https://supercharger-saver.vercel.app'+encodeURI(n.path));

@@ -47,3 +47,33 @@ test('station-only sitemap excludes regional pages and contains each station onc
  const paths=Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>new URL(m[1]).pathname);
  assert.deepEqual(paths.sort(),rows.map(s=>'/station/'+s.id).sort());
 });
+
+import {movedPath} from '../lib/places.js';
+import {prepareIndex} from '../lib/browse.js';
+test('a city page that gains or loses its region redirects to the current address',()=>{
+ const at=(city,state,country,id)=>({name:city+' '+id,city,state,country,id,address:'',lat:0,lng:0,sources:[],books:{}});
+ const index=prepareIndex([
+  at('Eidsvoll Verk','','Norway','1'),at('Red Hill','QLD','Australia','2'),at('Logan','','United States','3'),
+  at('Paris','KY','USA','4'),at('Springfield','IL','USA','5'),at('Springfield','MO','USA','6'),
+  at('City of Industry','CA','USA','7'),at('東京都','','Japan','8')
+ ]);
+ const moved=path=>movedPath(geography(index),'/superchargers'+path);
+ assert.equal(moved('/norway/akershus/eidsvoll-verk'),'/superchargers/norway/city-eidsvoll-verk');
+ assert.equal(moved('/australia/city-red-hill'),'/superchargers/australia/qld/red-hill');
+ assert.equal(moved('/usa/ut/logan'),'/superchargers/usa/city-logan');
+ assert.equal(moved('/japan/tokyo/東京都'),'/superchargers/japan/city-東京都');
+ assert.equal(moved('/united-states'),'/superchargers/usa');
+ assert.equal(moved('/united-states/city-logan'),'/superchargers/usa/city-logan');
+ assert.equal(moved('/usa/tx/paris'),null,'a different state is a different city');
+ assert.equal(moved('/usa/city-springfield'),null,'two matches are ambiguous');
+ assert.equal(moved('/usa/ca'),null);
+ assert.equal(moved('/norway/city-nowhere'),null);
+ assert.equal(moved('/norway/a/b/c'),null);
+ assert.equal(movedPath(geography(index),'/station/999'),null);
+});
+test('one country has one directory whatever the feed calls it',()=>{
+ const index=prepareIndex([{name:'B',country:'USA',id:'1',sources:[]},{name:'A',country:'United States',id:'2',sources:[]}]);
+ assert.deepEqual(index.countries,['USA']);
+ assert.deepEqual(index.rows.map(s=>s.id),['1','2']);
+ assert.ok(index.rows[1].words.includes('united states'));
+});

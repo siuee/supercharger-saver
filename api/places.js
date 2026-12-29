@@ -1,5 +1,5 @@
 import {getIndex,hydrate} from '../lib/browse.js';
-import {geography,placePage,locationsXml} from '../lib/places.js';
+import {geography,placePage,locationsXml,movedPath} from '../lib/places.js';
 const trees=new WeakMap();
 export default async function places(req,res){
  res.setHeader('Content-Type','text/html; charset=utf-8');
@@ -15,6 +15,9 @@ export default async function places(req,res){
    res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=3600');
    return res.end(req.method==='HEAD'?undefined:locationsXml(tree,path==='/stations.xml'));
   }
+  const moved=node?null:movedPath(tree,path);
+  // Cache-Control stays no-store: a feed can move the page back, and a cached redirect would then loop.
+  if(moved){res.statusCode=308;res.setHeader('Location',encodeURI(moved));return res.end();}
   if(!node){res.statusCode=404;return res.end('<a href="/superchargers">Browse all Superchargers</a>');}
   const rows=node.station||node.kind==='city'?await hydrate(node.rows.slice(0,12)):[];
   const html=placePage(tree,node,rows);
